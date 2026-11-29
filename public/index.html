@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Assistant">
+<meta name="theme-color" content="#111214">
+<title>My Assistant</title>
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22My%20Assistant%22%2C%20%22short_name%22%3A%20%22My%20Assistant%22%2C%20%22start_url%22%3A%20%22/%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23ffe14d%22%2C%20%22theme_color%22%3A%20%22%23111214%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAABmJLR0QA/wD/AP%2BgvaeTAAAJ7UlEQVR4nO3df1DT9x3H8U8CCSFKiAUFjYYDJuKPOBWsiFq9qeh221Hd5q6up9Ruc149f2z94W3e/qje6u50nRzt7qS7UqZTvG3izt0s7LxZndVTa2e0%2BKPoCCIFRSBASICQ/ZE/5iEEwjv5ft/55PX4U0k%2BH5On5PP95vtD46v7jgAYLa3aE4DIhoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICBBQECCgIAEAQFJrNoTCE5Hl7f6XOu5y%2B0377ocD93Ojv7evn61J0Wii9WaErTWSYZZWcYl8xNXLhk31hij9qSCoImUm63U1rmLyxpOVD3udkd2MYHFG7RrVyVvK7JkWA1qz2VEIiAgt6f/nffrDx1r7OvzqT0XhehitZvXp%2B7aYo3Ta9SeyzC4B3TP4S5643bNly61J6KCXFtC2f6slGS92hMJhPUi2n6761ub7NFZjxDiir2jYIP9i7us//l8A7rncH//tS9aWvvUnoiaHjb1vLS9prmlV%2B2JDIlpQJ4e36Y3b0d5PX4Pm3rWb69xe5huOjAN6NfvOW7y/tWtpP/UdB38sEHtWQyOY0C1de5DxxrVngUvvz/SyPODjGNAxWUN0bPFPkJdLu/%2B0gdqz2IQ7ALq6PKeqHqs9iw4qjjV3Onyqj2LgdgFVH2uVe59zaPm6u7/5/k2tWcxELuAzl1uV3sKfDF8cdgFhI2vABjuVGQXUF2DW%2B0p8PXfB%2BxeHHYBdXZhATQkZye7PavsAurpRUBD6ullt3eDXUAQWRAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJBE2KnNwVqWZy5cmZQ3N2HShDghREOT5%2BI158nqJ2cvhf7AGiXH4oPdiYXjcz4NyfNkphne3Z25cJ5p0L%2B9cNW5c2/tPUdovtxWcqxHVxeG5HlCRc6PsIXzTKfLbEO9o0KI/BzTxx/Z8uYmRNZYDEkYUGaaofzANLNpmE9nsym2/EB2%2BhTSNQyUHIsnCQPa/4uMYd9Rv3GJsQd/lRkpY/EkW0DL8syLcxNH/vML55leeD6In1drLLZkC%2BjFgqRgH1K4MuiHKD8WW7IFtGBO0GvVAOtfPmOxJVtAE8cHfTWdSRNGeQEeJcdiS7aARqFfweOMlRxLGbIF1PioJ%2BiHNAf9EOXHYku2gC5e6wj2IZ9%2B5uQ/FluyBVRZ1RLsQ05WB/0Q5cdiS7aAzl5qC%2BoE8gtXnaM%2B4VzJsdiSLSAhxI63a5%2B0jegMztb2vh17aiNlLJ4kDMjx0LPx9Vut7cO8r63tfRt%2Bfut%2BPelLciXH4knCgPzL29VF9n9fHXLFev5K%2B6qN9lGsgtUdiyFpjwfye%2BH5xMKVSXlzTZYUvRCioann4jVnZVVLONYiyozF7XggyQOSD7eA5PwIA8UgICBBQECCgIAEAQEJAgISyU8s9J84sXurdVmeWQjxr4tte0sctXXh2iOs5FhMSL4fKDPNcLrM9vSJE87Ovg0/ux1gx/GoLcoxlf92mmns/8dqc/atLrKHtiHsB1LU7q3WAafdmMbGVpTMCPnB7S8WJB1/b8bT9fhPB9u91RragbiRPKClC8zP/mGcXvPBvqx9b6WH5Ja2cXrNvrfSS9/J0usGebZBJyATyQMK4NV1qZ9UzFmxiPQGr1hk/qRizqvrUkM3rwgjeUCBr4yRYTUcLZ5%2B8tDM5flmTTC/jDQasTzf/LfSmUeLpwe%2Bwbvcl%2BaQfytsb4ljcW5i4LOP83NM%2BTmm%2BkbPiY8fV59v/exG51AXhNfrNDm2hJWLzWtWJU9OjRt29DZn394SB2H6EUDyrTAhxMypxoqS6SO/%2B7qnx3fnvuuew/3oSa%2Br2yuEMMbHjH9Ol2E1ZKUbR75sanrc84OtNSG/%2BRC3rTD5AxJCWCfFHS%2BZkZmm3MUxvqzrXvdaTX2jJ%2BTPzC0gyddAfo6HnhUvX//LaYXupHnqTMvqjTfCUQ9DURGQEKLT5f3pL%2B/u3FMb1jsmOTv7du6pfeWNO%2B0d7O7LFCbREpDf4crm%2BYWflx77qj/U5xj7fOL43x/lrfn8cGVzaJ%2BZOXZrIEveJQVuGTY7e8y2Isu3v/FcTAx1X6LX6zt15snBDxvst7tCNLsh6XWahot54R4lKOw248eO0T5pC3tA1291/WjXnfQphh8WTli7OnnKxOG3yZ9V3%2Bj56%2BnHR042K3a%2BzoCvSjhg9xuoYIP92s1OJUfUaESuLWHpgsT8HFOuLSHeEOhjvdvdf8XeceGq8%2Byl9iv2Dp%2ByV9vItSX8o2yWokMOh13Rs7KMCgfk84nL1zsuX%2B8QpUKr1VhS9BnWeEuK3hgfY4zX%2Bm/Y7ur2PvjKc7/e3dDUE/L108jNzDKqNfRQ2AW0ZH7iH0%2Botg7t7/fVN3rYboEzvMQiu62wgiXj/P/vYQBjvHZ5Prvv9tm9VWOMMWsKktWeBUffXZ08xhij9iwGYheQEGJbkUUXy3FiKtLrtNtfmaz2LAbB8X3KsBo2r4/eI2wGteXliWmW0exrCDeOAQkhdm2x5trkvLnEKMyfnfDm5ilqz2JwTAOK02s%2BOjDNMoJjbqSXOl7/h98MfrwsB0wDEkJMSNL96XfZk1Jku7ByUCypccdLpk9kfHVpvgEJIWZMNZ458nX5ru4%2BQvNnJ1SV26Z/jd3Ow6exDkgIkTQu9s/vz3j9x5OjaueQXqfdsWly5aGZE5J0as9lGOy%2BCxtKc0vv/tIHFaeaXd1h/6pVRcZ47fe%2BOX5bkYXnNtezIiYgvy6Xt/p82/kr7TfuuOoeuJ2dXgWO/QgrvU5rGhuTNtlgm2ZcnJu4YpGZ4d7CACIsoGfRj6GOidG8vTPtJy9NDNGMogu7L1MVZjbFfrBvqvTnj4ZPVAeUPsVw%2BN3srPR4tScSwaJo02aApQvMVeU21EMUpQFtWJtytHj4uy3DsKLuFcSSObSiKyAsmUMuigLCkjkcomUNhCVzmERFQFgyh4/krymWzOEmc0BYMitA2oCwZFaGnGsgLJkVI2FAWDIrSapXGUtm5ckTEJbMqpAkICyZ1SLDGghLZhVFfECb1qUeK87GklktEX9MNKgr4n8DgboQEJAgICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCApL/AcI7PmtkVfurAAAAAElFTkSuQmCC%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/png%22%7D%2C%20%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAABmJLR0QA/wD/AP%2BgvaeTAAAdQklEQVR4nO3deXxTZbrA8SRNkzbdWwptaSlQVikgAoMgqOCICzKioygqLoPiFddxv%2BOM%2BrmOjl73ZVxQ3GdYHHdgcEdBFAFlExAKtLTQQreUtmmb9f6Bn8sMg5C2Sd73nOf3/RuSx5eYX07ec06sobLJFgCAPDbVAwAA1CAAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIZVc9AGLE6wttL2spKWvdtad1f6Pf0xr0tATd%2B/2q54Ji6al2V6LNlWBLTbEXdk8o6pFQVJjoiLeqnguxQADMbHtZ6/LVDctXN3y/samiyhsMhlRPBAOw2az5OY7jipPHjUwbOyKtd48E1RMhWqyhssmqZ0CErd7Q%2BNbimn8uravc51U9Cwwvr5vjzJOzzjsja/jgFNWzIMIIgHlU1/neeHffgkX7tpe1qp4FJtSnMHHqpOzp53btkhGvehZEBgEwg4qqtmff2PPme/taWoOqZ4HJOeKtF07uevOM7t1znKpnQWcRAGOrrvM98NddCxbVeH289SN2HPG2ab/JvvOaAo4GDI0AGFUwGHprcc3dj5fVuX2qZ4FQaSn226/OnzE1Jy6Os4YMiQAY0satnpv%2Bp2Td5mbVgwCWYYOSn/hT0TF9XaoHQbtxIZjxzF9YfeYVG3j3hyZ%2B%2BLFp4qXrZ8%2BtVD0I2o0jACNpbA7ccv%2BOdz%2BqUT0IcBhnTch64u7eaSlcXWQYBMAwKqrapl67eVtpi%2BpBgF/Uv7drwTMD87o5VA%2BCsPAVkDFs3dly1owfefeH5n7a4Tntsg2bSzyqB0FYCIABrN7QeNaMjbur2lQPAhxdVbV3ytWbvt/YpHoQHB0B0N3mEs%2B0G7bUN3DXNhhGndt3/rWbN27lOEB3BEBru/a0nX/tZu7ZCcPZ3%2BSfdsPm8koOW7VGAPRVU%2B87b9amvTXc0A2GVFXtPf/aTXVuPr7oiwBoKhgMXfPHkp3l3NYNBra9rHXGHVsDAe5DrikCoKlHX9q99Fu36imAzlq%2BuuHp1/aongKHRwB0tGLN/kdfqlA9BRAZDz5fvmxVg%2BopcBgEQDvNnsCsu0s4aoZpBAKhG%2B7d7mnhhrXaIQDaeXh2Baf8w2Qqqtoem8NBrXYIgF62bPfMnlulegog8p57s3LrTi5l1wsB0MvtD%2B70%2BTlShgl5fcE7H9qpegr8GwKgkS9Xur/5fr/qKYBoWbaqYcUaXuEaIQAaeXzObtUjANH1%2BMu8yDVCAHSxZkPj13w4gtkt/da9an2j6inwMwKgCy6WgRDPvsFLXRcEQAt1bt8ny7nuFyJ8vMzNDYI0QQC08PaSWq%2BPk38ggtcXfP8TftZUCwRACwsWVaseAYidtxYTAC0QAPXKdret3cTPJ0GQVesb%2BakAHRAA9b76jm//Ic7yVZzzph4BUG/5av5PgDjLV3N/UPUIgGKhkGU5d8qFPF99x8tePQKg2M7y1n21PtVTALFWVe0treAH7xQjAIpt3elRPQKgxrZSbg6qGAFQrKSMD0EQqqSUF79iBECxEj4EQaqSMl78ihEAxXbyNSik2rGLF79iBECx%2BgZuigKh6hs4/UExAqBYU3NA9QiAGo28%2BFUjAIo1efh/AELx4leOACjW7OEmoBCKw1/lCIBi3AUaYnl9IdUjSEcAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUHbVA8DMXIm2IQOS%2BhQm9sxPyEizJ7niLBZLsydQ5/aV7W7bVtqyfktzS2tQ9ZjKsD5QiwAg8nK7Os47I/u0EzOGDUpyxB/pKNPrC36/sfmjr%2BreXlJTuc8bwxlVYn2gCWuobLLqGUTLHv6N6hEi6VdDU268ovspY9Lj4qzt%2BouBQOizFe4nXt69an1j1KZTj/U5RPWa0apHEI0AKGaaAPTrlfjAbT1PGpXeycdZ%2Bq37Dw%2BXbittidBcumB9DosAqEUAFDNBAOx2680z8m%2B8Iu/I32aEz%2BsLPvHy7sfm7A4EQhF5QLVYnyMgAGoRAMWMHoCcbMfsB/qOPi414o%2B8Ys3%2BmX/YtrfG2F98sz5HRgDU4jRQdFzP/IQPXxoUjXc3i8UyZnjqP18t7lOYGI0Hjw3WB5ojAOigAUWuJa8O7pmfEL2nKMh1LpxTPKDIFb2niB7WB/ojAOiIvG6OuU8NyMqI%2BmnEWRn2Bc8MLMh1RvuJIov1gSEQALRbgtM298mB%2BTkxetPJ7ep4/bEBTkf7zptUiPWBURAAtNv9t/Y8pm9Mv3Yo7uf68y29YvmMncH6wCgIANrnpFHpl57bLfbPe/l53caNTIv987YX6wMDIQBoB0e89aE7lH3SfPCOXpE6lT5KWB8YCy8XtMNFZ3ctKoziaS1H1q9X4tRJXVQ9ezhYHxgLAUC44uKssy7JUzvDTb/Lt9s13e1kfWA4BADhmjguo1eBso%2B3BxR2d04Y3dnb6UQJ6wPDIQAIlyZfL0ydlK16hMNjfWA4BABhSXDaTh2bqXoKi8ViOe3EDA3PeWd9YEQEAGEZdWyqJm8rCU7byCFRubtOZ7A%2BMCICgLCMPi5F9QgHjRmu3Rsc6wMjIgAIS//eGt1xrF8v7W6ByfrAiAgAwlLUQ/H5Lf%2BqT0/t3uBYHxgRAUBYsrPiVY9wUHamRsMcwPrAiAgAwpKUGKd6hIOSXRoNcwDrAyMiAAiLI16LU1wO0GqYA7QaSathoDMCgLB4WoOqRzjI0xpQPcKhWB8YEQFAWJqaNXpPaWzSaJgDWB8YEQFAWCqq2lSPcFBFlVf1CIdifWBEBABh2V7WqnqEg0rKWlSPcCjWB0ZEABCW9VuaVI9w0MafPKpHOBTrAyMiAAjL12v2qx7hoGWrGlSPcCjWB0ZEABCWzSWeqmotvlnes9e7dad2n3BZHxgRAUBYQiHLOx/VqJ7CYrFY3l5SHQqpHuI/sD4wIgKAcM37sFr1CJZQyPLWYi3eZ/8T6wPDIQAI1%2BYSzxffKP5y%2BbMV7s0lmn6/wfrAcAgA2uGxOeWKB3ipQu0AR8b6wFgIANrh2x8aP/i0VtWzv7OkZtX6RlXPHg7WB8ZCANA%2Bf3y0tFHFbQ/2N/nveaIs9s/bXqwPDIQAoH0q93l/f9/22D/v7X/Zqcl5lkfG%2BsBACADa7f1Pal9eUBXLZ3xpftXbSwxzcgvrA6MgAOiIPzxSuvDzutg815Iv6/70WGlsnitSWB8YAgFARwQCoWv%2BuO3Tr93RfqJPv3ZfeedWv99glzaxPjAEAoAOam0LXnrzTwsWRfHqp3kf7pt%2B85Y2ryHf3Vgf6I8AoON8/uC1d5dcd09Ja1uEfw/L6wvd9Ujp9fduN/RnW9YHmiMA6Kz5C6vPuHzDmg0ROwN91frGidPXz55bGakHVIv1gbasobLJqmcQLXv4N6pHiAybzXrhWdm3XJXfI8/Z4Qcp2932yIvlCxbVBINm%2B2DL%2BhxW9ZrRqkcQjQAoZpoAHGC3W8%2BZ2GX6OV2PH5ZqtYb7t4LB0Lc/NL753r53P64x93carM8hCIBaBEAxkwXg/xXkOk8dlzFuZNrw4uTcro7D/pk9e71rNjYtW9Xw6fL68kqNflM3BlifAwiAWgRAMbMG4F8lu%2BJ6dHd2yYhPcsVZLJZmT6Cm3rdrd1uTR8EtEzQkeX0IgFp21QPA/Jo8gU3buEfxL2J9oApnAQGAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFD8Ihiiy5VoO2dil1PHZRT3S%2BrezWGxWHbv9W7c2vzJsvp3P67xtARVD6gY6wOF%2BE1gxUz8m8B2u/XKC3JuuTI/PfXwnzPc%2B/2PvlTx0vwqvz8U8%2BnUY334TWDlCIBiZg1AZnr8nIf6jh2RdtQ/uXx1w4w7tta5/TGZSxeZ6fY5D/ULe3221bl9MZkr1giAWuwBIPJSk%2B3/eHZgOO9uFotl7Ii0D14clJPtiP5cusjJdnzw4qDw1%2Bcfzw5MTebbWkQeAUDkPXpX78H9k8L/8/17uxa/UtwzPyGaQ%2BmiINf5wYuD%2Bvd2hf9XBvdPeureomgOBaEIACLs9JMyp0zMau/fKsh1vj970KC%2B7XhbNKLifq7FrxT3Kmh36iaNzzz9pMzoDAW5CAAi7Nar8jv2F/O6ORa%2BXHzKmPRIT6SLU8dmLJxT3OEvuzq8sMAvIQCIpP69XUMHtuPLn0Mku%2BLefHzAdZfmWa0RHUs1q9Vyw%2BXd33isf5IrrsMPMnRgUru%2BOAKOigAgksaOSO3kI9jt1ntuLHzl4f6m2fZMS7G/9kj/P13fIy6us1nr/PIC/4oAIJL69UqMyONMGp%2B5dN6Q44elROTRFBozPHXpvCFnnByZr%2B8jtbzAAQQAkZT2C9c0dUBBrvO9FwbdfUOPBKchX6WJCbZ7byp89/lj8nOckXrMCC4vQAAQYS2tkbx1QVyc9frLui9/69jxo8M6ZV4fY0ekffH3oddOz7PZIrmb4WkJRPDRAAKASCrf0xrxxyzs7lzwzDGvPNyvA2dPxl5RYcLrj/Z/94VjigojP21FZVvEHxOScUSJSFq9oSlKj3zWhKyJ4zJe/cfeJ1/Zva9Wx/si5GQ7brwi77Lfdou3R%2BtzVfSWFzIRAETSiu/319b7szKi8rpyxNtmTsu99Nxur72997m/Ve6u0uXjcEGuc9b0vOnndHM6onj6am29f8X3%2B6P3%2BBCIr4AQSX5/6IW5e6L6FAlO29UX5a5%2Bf9iLf%2Bk3coji04RGHZsy56F%2B37037MoLcqL67m%2BxWF6Yu8fEtwWFEtwNVDHz3Q3UlWhbOndozL6v37qzZd6H1W8vqd6z1xubZ7RYLPk5zt%2Be0eXCydl9CmN0XubO8taTp60z388DcDdQtQiAYuYLgMViOfaY5PdnD3Ilxu74MhSyrNnYuOjzus9WuDeXeKLxFFarZUCR69cnZJw1IXPYoORYXqvsaQmePfPHtZtMuAFAANQiAIqZMgAWi%2BWkUelvPNY/MUHBd4xV1d6vvmtYs7Hpu7X7t%2Bxo6czXJvF228A%2BiSOHpIwYknLir9K6ZsVHdNKwtLQGp9/805cr3bF/6hggAGoRAMXMGgCLxTL6uNS/PTEgJanjd7/pPK8vuK209aftnp0VrRWVbZX7vDX1vjq3v7E54PeHmjyBA79eYLNZUpLisjLis9Lted0c%2BbkJvfKdA4pcRYUJjniV%2B2SNzYGLbtz87Q%2BNCmeIKgKgFgFQzMQBOHD/sgXPHJOZzslmHeHe77/whi1rNpj23Z8AKMdZQIiidZubT798w45dkb86zPTKdrdN%2Bt1Gc7/7QzkCgOjaWd56xhUbV67ljawdVm9oPP2yDVt3tqgeBCZHABB1dW7febM2vf9JrepBjOGdJTVTZv5YU6/j1c4wGQKAWGhtC15559Zb7t/h85vtTPYI8vtD9z296%2Bq7trV5ueALsUAAEDuvv7P3nKs37a2J3RVbBlK5z3v2zB%2BfenW36kEgCAFATK1c2zh%2B2vqPl9WrHkQvi7%2BoG3/Ruu/WsVOCmCIAiLXqOt/FN2257p6SZg93t7e0tgXveqT0slt/qq33q54F4hAAqDF/YfWEi9d/vUb07S2/%2Bq5h3NR1s%2BdWqh4EQhEAKLNjV%2BuUmT/OuGOrwA%2B/9Q3%2BW%2B7fcd6sTaUVXCQBZQgAFPvg09oTzv/hzff2BQIiTn3x%2B0Ovvb33%2BHPXvv7O3pCI/2LoiwBAvdp6/%2B/v237iBes%2BWW7yzeEvV7pPuWT9rQ/sqHNzmj/U4yYtijnibV4fp8ZbDtzZ/6Ibt0wYk377zPzhgxX/0kvErVrf%2BL8vVCz91pw39ewYR3wM76mNwyEAiiW5bN4GAnDQ5yvcn69wjzo25b9n9ThheKrqcSJg1frGJ1/Z/dFXJj%2B46YBkpXeKBQFQL9kVV98gbgv0qFaubZwy88ehA5NmTss997QudrvxPioGg6FPv3bPnltl1lv5d16yiwAoRgAU40PQEazb3Hzt3SUPPV8%2B44KcqZOyu2Qo%2BD2WDqiu8y1YVD1nflV5pS4/W68ntb8VAQKgXkYa/wRHsWtP2z2Pl/356fJTx6VPm5x9ygnp8XYdT17w%2BoKfLnfP/bD6s6/d3PIoHBlpxii6ifHuo1iv/IQVsi%2BGCpPPH1z8Rd3iL%2BrSU%2B2nnZgxcVzGr0/IiOXPDv%2BSNm/oy5Xuj76qX/RFrcALGjqjd48E1SNIRwAU69MzUfUIBuPe75%2B/sHr%2BwuokV9zYEaknH59%2B0qi0vjFfxp92eL5c2bD024av1zR4Wvi83xF9CnnxK0YAFOtTyIegDmr2BD76qv7A2TU52Y4Rg1NGDk0eMTiluF9SNI4Mmj2BjVs9qzc0rlrXuGp9475aTuTvrD49efErRgAU69/bpXoEM6iq9i78vHbh57UWi8VmsxbkOgYUuQYUuQq7O/NznAV5zoLcBKcj3FOJWtuC5ZVtFZXeiqrW0oq2Lds9W7Z7yivbuHA3svr14sWvGD8Kr97g09dUVXOL/KhLTLBlpNkzUu0ZafFxcda4uJ9PQ2z2BPwBSyAQqmvwuff76xv8La18pRN1OdmODUuGq55COo4A1BszPPWdJTWqpzC/ltZgS6t3z15aq4UTf5WmegRwLyANjB1hhutdgXYZN5IAqEcA1DtpVLrqEYCYslotY0fyuUc9AqBejzznsEHJqqcAYmfE4JT8HKfqKUAA9DB1UrbqEYDY4QWvCQKghXNPy3LE828BERzxtt/8OlP1FLAQAF1kpsefOpadAIhw2onpmencBUgLBEAX11%2BWp3oEIBauuYSXui4IgC6GD07hxDiY3vjRaSOHmO3n3oyLAGjk9zO6qx4BiK6bZxSoHgEHEQCNjBuZNnYEBwEwrZOPTz9%2BGB//NUIA9PLgHT31/LUToJMc8bb7b%2B2pegr8G95r9NK/t%2Bu/Ls5VPQUQebOm5/brxQ8A6IUAaOfWq/K5SBImU5DrvHlGvuopcCgCoB1Xou3Z%2B/rY7eHevB7QnN1ufe7PfRMTeLfRDv8kOhp9XOptMzlZAiZx538VjDqWvV8dEQBN3XRF3vjRXBsMw5swJp2LHLVFADRls1mfu69vEb8YDCPr2zPxufv62Gx8n6kpAqCvrAz7O88N6s6GMIwpJ9sx/5mB3PZHZwRAa3ndHHOfHJCeyi93wmBSk%2B3znh5YkMvHF60RAN0N7OOa99QAPkbBQDLT7W/9deCgvi7Vg%2BAoCIABDB%2BcsnDOIC4OgCEU5DoXzik%2BrpgfuTMAAmAMfXsmLnq5eEARH6mgtYF9XIteLu7bkyt%2BjYEAGEZeN8c/Xy3%2B7eldVA8CHN5ZEzIXzhmU29WhehCEyxoqm6x6BrTP/IXVt/1lR0trUPUgwM%2BcDuvdNxTOnMZtrAyGIwDjueCs7I9eG8x3rNDE8MEpn7wxhHd/I%2BIIwKhCIcuCRdV3P15a5/arngVCpafab5uZP2NqTlwcl3oZEgEwttp6/4PP7/r7%2B/u8vpDqWSCII946/Zxut19dkJnORSoGRgDMoLrO9/zfKl%2BcV8nGAKLNlWi7%2BOyu113aPa8bm72GRwDMo6be9%2Ba7e99aXLN1Z4vqWWBC/Xu7zj%2BzyyVTumVl8KnfJAiACa3d1LRgUfWSL%2BvLK9tUzwLDK8h1nnFy5tRJ2UMHJqmeBRFGAMystKJ1%2Ber9y1Y1fL%2BxqbyyLRBgnwBHFxdnLch1Di9OHjsybdzItMLuXIJuWgRACq8vtGNXS0lZy649bY1NgeaWQLMnuLnEs2p9o%2BrROm5gHxcXnXZSeqo9yWVLSoxLSY7rkefs2zOxV0GCI54TxEXguzwpHPHWAUWuQ24m8cGntcYNwJSJWU/f2yfByVsV0EEEAMZjtVpuvSr/tpkFVs4%2BBzqBAMBgXIm2Z%2B/rO2l8pupBAMMjADCS3K6ONx4bwOkoQEQQABjGiMEprz3av2sWv40DRAYbaDCGKROz3n3hGN79gQjiCAC6Y8sXiBICAK2x5QtEDwGAvtjyBaKKAEBTbPkC0cYmMHTEli8QAxwBQC9s%2BQIxQwCgEbZ8gVgiANAFW75AjBEAaIEtXyD22ASGemz5AkpwBACV2PIFFCIAUIYtX0AtAgA12PIFlCMAUIAtX0AHbAIj1tjyBTTBEQBihy1fQCsEADHCli%2BgGwKAWGDLF9AQAUDUseUL6IlNYEQXW76AtjgCQLSw5QtojgAgKtjyBfRHABB5bPkChkAAEGFs%2BQJGwSYwIoktX8BAOAJAZLDlCxgOAUAEsOULGBEBQGex5QsYFAFAp7DlCxgXm8DoOLZ8AUPjCAAdwZYvYAIEAO3Gli9gDgQA7cOWL2AaBADtwJYvYCZsAiNcbPkCJsMRAI6OLV/AlAgAjoItX8CsCACOhC1fwMQIAH4RW76AubEJjMNjyxcwPY4AcCi2fAEhCAD%2BDVu%2BgBwEAAex5QuIQgDwM7Z8AWnYBIaFLV9AJo4ApGPLFxDLGiqbrHoGKPPZCndbW/BMtnwBkQgAAAjFHgAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAgFAEAAKEIAAAIRQAAQCgCAABCEQAAEIoAAIBQBAAAhCIAACAUAQAAoQgAAAhFAABAKAIAAEIRAAAQigAAgFAEAACEIgAAIBQBAAChCAAACEUAAEAoAgAAQhEAABCKAACAUAQAAIQiAAAg1P8BVZzvZj0gaEkAAAAASUVORK5CYII%3D%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/png%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quick, friendly personal helper — few words, big targets
+   IDEA: a highlighter pen: whatever you need glows yellow
+   PICTURE: the aisle photo with the item highlighted; product cards with store buttons
+   COLOUR and TYPE: shelf-black ink, highlighter yellow #ffe14d, price-tag red #ff4d3d; Archivo + Inter
+   LAYOUT: one column, ask box on top, four tabs at the bottom, sheets slide up */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f0,#111214);--ink:light-dark(#141414,#f2f1ec);--mute:light-dark(#5d5d58,#a5a49e);--card:light-dark(#ffffff,#1c1d20);--line:light-dark(#e2e0d8,#2c2d31);--hl:#ffe14d;--red:#ff4d3d;--ok:#2f9e5b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 24px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:36px;height:36px;flex:none}
+.brand{font:800 22px/1 Archivo,sans-serif;letter-spacing:-.02em;flex:1}
+.brand b{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 2px}
+.sync{font-size:12px;color:var(--mute)}
+h1{font-size:clamp(28px,7.5vw,40px);font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
+h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.search{display:flex;gap:6px;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:5px}
+.search input{flex:1;border:0;background:transparent;font-size:17px;padding:10px 8px;outline:0}
+.icon{width:46px;height:46px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;flex:none}
+.icon.on{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:50px;border-radius:14px;border:0;padding:0 16px;font-weight:700;font-family:Archivo,sans-serif;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.yel{background:var(--hl);color:#141414}
+.dark{background:var(--ink);color:var(--bg)}
+.ghost{background:transparent;border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.sm{min-height:40px;font-size:14px;padding:0 12px;border-radius:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ref{display:none;align-items:center;gap:12px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.ref.show{display:flex}
+.ref img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.ref span{flex:1;font-size:14px;color:var(--mute)}
+.label{font-size:13px;color:var(--mute);margin:22px 0 8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 13px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.today{display:grid;gap:8px}
+.tcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+.tcard b{font-family:Archivo;font-size:22px;min-width:30px}
+.tcard span{flex:1;font-size:15px}
+.tcard.warn b{color:var(--red)}
+/* list rows */
+.addrow{display:flex;gap:8px;margin:12px 0}
+.addrow input{flex:1;min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:16px;outline:0}
+.addrow input:focus{border-color:var(--ink)}
+.group{margin-top:16px}
+.group h3{font-size:14px;color:var(--mute);font-family:Inter;font-weight:600;margin-bottom:6px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px;margin-bottom:6px}
+.item .txt{flex:1 1 150px}
+.item .txt small{display:block;color:var(--mute);font-size:13px}
+.item.done .txt{text-decoration:line-through;color:var(--mute)}
+.item img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.check{width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);background:transparent;flex:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.done .check{background:var(--ok);border-color:var(--ok);color:#fff}
+.due{font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--line);white-space:nowrap}
+.due.late{background:var(--red);color:#fff}
+.due.soon{background:var(--hl);color:#141414}
+.x{width:40px;height:40px;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:10px;flex:none;font-size:18px}
+.empty-note{color:var(--mute);text-align:center;padding:28px 12px;font-size:15px}
+/* product cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pcard .ph{aspect-ratio:4/3;background:var(--line);display:grid;place-items:center}
+.pcard .ph img{width:100%;height:100%;object-fit:cover}
+.pcard .body{padding:12px 14px 14px;display:grid;gap:6px}
+.pcard h3{font-size:18px}
+.pcard .meta{font-size:13px;color:var(--mute)}
+.pcard .price{font-weight:700;font-family:Archivo}
+.stores{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.store{min-height:38px;padding:0 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.store.amz{background:#ffd814;color:#141414;border-color:#ffd814}
+.store.wmt{background:#0071dc;color:#fff;border-color:#0071dc}
+.store.heb{background:#e31837;color:#fff;border-color:#e31837}
+.store.ggl{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.opts summary{cursor:pointer;font-size:14px;font-weight:600;min-height:36px;display:flex;align-items:center}
+.opt{display:grid;gap:6px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.opt:last-child{border:0}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.store.buy{background:var(--hl);color:#141414;border-color:var(--hl)}
+.offer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.offer.best{border:2px solid var(--hl)}
+.offer.miss{opacity:.85}
+.offer small{display:block;color:var(--mute);font-size:13px}
+.orow{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.oprice{font:800 20px/1 Archivo,sans-serif;white-space:nowrap}
+.cmpx{font-weight:800;color:var(--ink);font-size:17px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+.calhead b{font-family:Archivo;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.cdow{text-align:center;font-size:12px;color:var(--mute);font-weight:600;padding:4px 0}
+.cday{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.cday.today{border:2px solid var(--ink);font-weight:700}
+.cday.sel{background:var(--ink);color:var(--bg)}
+.dots{display:flex;gap:2px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--red)}.dots i.h{background:#e0b800}
+.dw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:grid;gap:2px}
+.dw.hosting{border-left:4px solid #e0b800;border-radius:0 14px 14px 0}.dw.invited{border-left:4px solid var(--red);border-radius:0 14px 14px 0}
+.dw small{color:var(--mute);font-size:13px}
+.tab{font-size:11px}
+.dwdate{font-size:13px;font-weight:700;margin:12px 0 6px;text-transform:none}
+.dwday.selgrp .dw{box-shadow:0 0 0 2px var(--hl)}
+.hunt{display:grid;justify-items:center;gap:10px;padding:14px 0 6px}
+.hunt-pic{position:relative;width:120px;height:120px;display:grid;place-items:center}
+.hunt-bot{width:78px;height:78px;animation:bob 1.1s ease-in-out infinite}
+.hunt-orbit{position:absolute;inset:0;animation:orbit 2.2s linear infinite;color:var(--ink)}
+.hunt-orbit svg{position:absolute;top:-4px;left:50%;margin-left:-13px;background:var(--bg);border-radius:50%}
+.hunt-tag{position:absolute;font:800 16px Archivo;color:var(--ok);opacity:0;animation:float 2.4s ease-in infinite}
+.hunt-tag.t1{left:6px;bottom:20px}.hunt-tag.t2{right:4px;bottom:34px;animation-delay:.8s}.hunt-tag.t3{left:44px;bottom:0;animation-delay:1.6s;color:var(--red)}
+.hunt-line{font:700 16px/1.3 Archivo;text-align:center;min-height:42px;max-width:300px}
+.hunt-bar{width:220px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.hunt-bar i{display:block;height:100%;width:40%;background:var(--hl);border-radius:3px;animation:slide 1.4s ease-in-out infinite}
+.ghostrow{transition:border-color .3s,background .3s}.ghostrow.lit{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 14%,var(--card))}
+.shim{width:64px;height:18px;border-radius:6px;background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:shim 1.2s linear infinite}
+.offer.pop{animation:pop .35s ease-out both}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+@keyframes orbit{to{transform:rotate(1turn)}}
+@keyframes float{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-46px)}}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hunt-bot,.hunt-orbit,.hunt-tag,.hunt-bar i,.shim,.offer.pop{animation:none}.hunt-tag{opacity:0}}
+.store.found{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card));font-weight:700}
+.nf{font-size:13px;color:var(--mute);padding:6px 2px 10px}
+.nf a{color:var(--ink);font-weight:600}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;flex:none}
+.tog input{width:20px;height:20px;accent-color:#141414}
+.cmpchips .chip{min-height:36px;font-size:13px}
+.store.ue{background:#06c167;color:#fff;border-color:#06c167}
+.store.sw{background:#fc8019;color:#fff;border-color:#fc8019}
+.store.dd{background:#eb1700;color:#fff;border-color:#eb1700}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fin{min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;font-weight:400;outline:0;width:100%}
+.fin:focus{border-color:var(--ink)}
+.acts{display:flex;gap:8px;margin-top:6px}
+.acts .btn{flex:1}
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:3}
+.tab{border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer;border-radius:12px;position:relative}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--ink)}
+.tab.on svg{background:var(--hl);color:#141414;border-radius:8px;box-shadow:0 0 0 5px var(--hl)}
+.badge{position:absolute;top:2px;left:calc(50% + 8px);background:var(--red);color:#fff;font-size:11px;border-radius:9px;padding:0 6px;line-height:18px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.45)}
+.sheet.show{display:flex}
+.sheet .panel{background:var(--bg);border-radius:22px 22px 0 0;max-height:92dvh;overflow:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:680px;margin:0 auto}
+.sheet .grab{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sheet .grab h2{flex:1;font-size:22px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.spin{display:flex;align-items:center;gap:10px;color:var(--mute);padding:20px 4px}
+.spin i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--hl);border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(1turn)}}
+.answer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+/* camera screen — always dark */
+#cam{position:fixed;inset:0;background:#0b0b0c;color:#f2f1ec;display:none;flex-direction:column;z-index:7}
+#cam.show{display:flex}
+.cbar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.cbar .q{flex:1;font:700 18px/1.2 Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar .q small{display:block;font:500 12px Inter;color:#a5a49e}
+.cbar .icon{color:#f2f1ec;background:#222327}
+.stage{position:relative;flex:1;display:grid;place-items:center;overflow:hidden}
+.frame{position:relative;max-width:100%;max-height:100%}
+.frame video,.frame img{display:block;max-width:100vw;max-height:calc(100dvh - 230px);width:auto;height:auto}
+.box{position:absolute;border:4px solid var(--hl);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.45),0 0 24px var(--hl);animation:pulse 1.4s ease-in-out infinite}
+.box.alt{border-color:#fff;box-shadow:0 0 14px #fff;animation:none;border-style:dashed}
+.box span{position:absolute;left:-4px;bottom:100%;margin-bottom:6px;background:var(--hl);color:#141414;font:700 13px/1.2 Inter;padding:4px 8px;border-radius:6px;white-space:nowrap;max-width:70vw;overflow:hidden;text-overflow:ellipsis}
+.box.low span{top:100%;bottom:auto;margin:6px 0 0}
+.box.alt span{background:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 9999px rgba(0,0,0,.45),0 0 40px 6px var(--hl)}}
+.scanline{position:absolute;left:0;right:0;height:3px;background:var(--hl);box-shadow:0 0 18px var(--hl);top:0;animation:scan 1.6s linear infinite;display:none}
+.scanning .scanline{display:block}
+@keyframes scan{to{top:100%}}
+.cempty{text-align:center;padding:24px;color:#a5a49e;max-width:340px}
+.foot{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#151618;border-top:1px solid #26272b}
+.msg{font-size:15px;min-height:22px;margin-bottom:10px;color:#e8e7e1}
+.msg b{color:var(--hl)}
+.msg.miss b{color:var(--red)}
+.foot .row{display:flex;gap:10px}
+.foot .row .btn{flex:1}
+.foot .ghost{color:#f2f1ec;border-color:#34353a}
+@media (prefers-reduced-motion:reduce){.box,.scanline,.spin i{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- FIND / ASK -->
+<main class="wrap view" id="v-find">
+  <div class="top">
+    <svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#ffe14d"/><path d="M24 30a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H44l-12 10v-10a8 8 0 0 1-8-8z" fill="#141414"/><circle cx="39" cy="40" r="4.5" fill="#ffe14d"/><circle cx="57" cy="40" r="4.5" fill="#ffe14d"/><path d="M39 50c5 5 13 5 18 0" fill="none" stroke="#ffe14d" stroke-width="4" stroke-linecap="round"/></svg>
+    <div class="brand">My <b>Assistant</b></div>
+    <span class="sync" id="sync"></span>
+    <button class="icon" id="setBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <h1>What do you need?</h1>
+  <form class="search" id="askForm">
+    <input id="q" autocomplete="off" enterkeyhint="go" placeholder="Find, add, remind or ask…" aria-label="Ask My Assistant">
+    <button type="button" class="icon mic" hidden aria-label="Say it"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button type="button" class="icon" id="picBtn" aria-label="Use a picture"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </form>
+  <div class="ref" id="ref"><img id="refImg" alt="Your picture"><span>Using this picture</span><button class="x" id="refX" aria-label="Remove picture">✕</button></div>
+  <div class="grid2">
+    <button class="btn yel" id="goStore">Find on shelf</button>
+    <button class="btn dark" id="goOnline">Shop online</button>
+  </div>
+  <div id="askOut"></div>
+  <div class="label">Today</div>
+  <div class="today" id="todayBox"></div>
+  <div class="label">Try saying</div>
+  <div class="chips" id="tryChips"></div>
+  <p class="sync" id="verLine" style="text-align:center;margin-top:28px"></p>
+</main>
+
+<!-- SAVED -->
+<main class="wrap view" id="v-saved" hidden>
+  <h2>Saved for later</h2>
+  <form class="addrow" id="savedForm"><input id="savedIn" placeholder="Save an item by name…" enterkeyhint="done"><button type="button" class="btn yel sm" id="savedPic">Photo</button></form>
+  <div id="savedList"></div>
+</main>
+
+<!-- GROCERY -->
+<main class="wrap view" id="v-grocery" hidden>
+  <h2>Grocery list</h2>
+  <form class="addrow" id="grocForm"><input id="grocIn" placeholder="Add items: milk, 2 eggs, bananas" enterkeyhint="done"><button type="button" class="btn yel sm" id="grocPic">Photo</button></form>
+  <div class="grid2" style="margin-top:0"><button class="btn dark sm" id="orderBtn">What to order?</button><button class="btn ghost sm" id="clearDone">Clear checked</button></div>
+  <div id="grocList"></div>
+</main>
+
+<!-- DAWATS -->
+<main class="wrap view" id="v-dawat" hidden>
+  <h2>Dawats</h2>
+  <div class="calhead"><button class="icon" id="calPrev" aria-label="Previous month">‹</button><b id="calMonth"></b><button class="icon" id="calNext" aria-label="Next month">›</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="grid2"><button class="btn yel sm" id="dwHost">🍽️ I'm hosting</button><button class="btn dark sm" id="dwInv">✉️ I'm invited</button></div>
+  <div id="dwList"></div>
+</main>
+
+<!-- TO-DO -->
+<main class="wrap view" id="v-todo" hidden>
+  <h2>To-do &amp; reminders</h2>
+  <form class="addrow" id="todoForm"><input id="todoIn" placeholder="Call pharmacy tomorrow 10am" enterkeyhint="done"><button class="btn yel sm">Add</button></form>
+  <button class="btn dark sm" id="orderFor" style="width:100%;margin-bottom:12px">🛵 Order something for someone</button>
+  <div class="chips" id="catChips"></div>
+  <div id="todoList"></div>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button class="tab on" data-v="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Find</button>
+  <button class="tab" data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Saved</button>
+  <button class="tab" data-v="grocery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Grocery<span class="badge" id="bG" hidden></span></button>
+  <button class="tab" data-v="dawat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg>Dawats<span class="badge" id="bD" hidden></span></button>
+  <button class="tab" data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To-do<span class="badge" id="bT" hidden></span></button>
+</nav>
+
+<!-- bottom sheet -->
+<div class="sheet" id="sheet"><div class="panel"><div class="grab"><h2 id="shTitle"></h2><button class="x" id="shX" aria-label="Close">✕</button></div><div id="shBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="picFile" accept="image/*" hidden>
+
+<!-- in-store camera -->
+<section id="cam" aria-label="Camera">
+  <div class="cbar">
+    <button class="icon" id="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="q"><small>Looking for</small><span id="qLabel"></span></div>
+  </div>
+  <div class="stage">
+    <div class="frame" id="frame">
+      <video id="video" playsinline muted hidden></video>
+      <img id="shot" alt="Shelf photo" hidden>
+      <div class="scanline"></div>
+    </div>
+    <div class="cempty" id="cempty">Stand back so the whole shelf fits, then take a photo of the aisle.</div>
+  </div>
+  <div class="foot">
+    <div class="msg" id="msg">Point at the shelf.</div>
+    <div class="row">
+      <button class="btn yel" id="scan">Scan shelf</button>
+      <label class="btn ghost" id="snapLbl" for="snap">Use photo</label>
+    </div>
+    <input type="file" id="snap" accept="image/*" capture="environment" hidden>
+  </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const ls = { get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+let devId = ls.get('qf-dev', ''); if(!devId){ devId = rid(); ls.set('qf-dev', devId); }
+const CATS = ['Orders','Home','Work','Kids','Errands','Shopping','Health','Bills','Other'];
+// food-delivery apps: web link (opens the app when installed) + app link
+const APPS = {
+  ubereats: { name:'Uber Eats', cls:'ue', web: q => q ? `https://www.ubereats.com/search?q=${encodeURIComponent(q)}` : 'https://www.ubereats.com/', app:'ubereats://' },
+  swiggy:   { name:'Swiggy',    cls:'sw', web: q => q ? `https://www.swiggy.com/search?query=${encodeURIComponent(q)}` : 'https://www.swiggy.com/', app:'swiggy://' },
+  doordash: { name:'DoorDash',  cls:'dd', web: q => q ? `https://www.doordash.com/search/store/${encodeURIComponent(q)}/` : 'https://www.doordash.com/', app:'doordash://' }
+};
+const appKey = a => { a = String(a || '').toLowerCase().replace(/[^a-z]/g, ''); return a.includes('swig') ? 'swiggy' : a.includes('door') ? 'doordash' : 'ubereats'; };
+function appBtns(o, primaryOnly){
+  const keys = primaryOnly ? [appKey(o.app)] : [appKey(o.app), ...Object.keys(APPS).filter(k => k !== appKey(o.app))];
+  return keys.map((k, i) => { const A = APPS[k];
+    return `<a class="store ${i ? '' : A.cls}" href="${esc(A.app)}">Open ${A.name}</a>${i ? '' : `<a class="store" href="${esc(A.web(o.what))}" target="_blank" rel="noopener">Search “${esc(o.what)}”</a>`}`; }).join('');
+}
+function addOrder(o){
+  const app = appKey(o.app);
+  const t = { id: rid(), text: `Order ${o.what || 'food'}${o.who ? ' for ' + o.who : ''} on ${APPS[app].name}`, cat:'Orders', due: o.due || '', done:false, ts: Date.now(),
+    order: { who: String(o.who || ''), what: String(o.what || ''), app, note: String(o.note || '') } };
+  D.todos.push(t); touch(); return t;
+}
+const AISLES = ['Produce','Dairy & eggs','Meat & seafood','Bakery','Pantry','Frozen','Snacks','Drinks','Household','Personal care','Baby','Other'];
+
+// ---------- server calls (adds the app passcode when the host asks for one) ----------
+let passWait = null;
+function askPasscode(wrong){
+  if(passWait) return passWait;
+  passWait = new Promise(done => {
+    sheet('Enter your app passcode', `<form id="pcForm" style="display:grid;gap:12px">
+      <p class="sync" style="margin:0">${wrong ? 'That passcode didn\u2019t work. Try again.' : 'This keeps your lists and free AI private. You only need to enter it once on each phone.'}</p>
+      <input class="fin" id="pcIn" type="password" autocomplete="current-password" placeholder="Passcode">
+      <button class="btn yel">Unlock</button></form>`);
+    setTimeout(() => $('pcIn') && $('pcIn').focus(), 50);
+    $('pcForm').onsubmit = e => { e.preventDefault(); const v = $('pcIn').value.trim(); if(!v) return; ls.set('qf-pass', v); closeSheet(); passWait = null; done(v); };
+  });
+  return passWait;
+}
+async function apiFetch(path, opts = {}, tries = 0){
+  const headers = { ...(opts.headers || {}), 'x-qf-pass': ls.get('qf-pass', '') || '', 'x-qf-device': devId };
+  const r = await fetch(path, { ...opts, headers });
+  if(r.status === 401 && tries < 3){
+    const j = await r.clone().json().catch(() => ({}));
+    if(j.code === 'passcode'){ await askPasscode(tries > 0 || !!ls.get('qf-pass', '')); return apiFetch(path, opts, tries + 1); }
+  }
+  return r;
+}
+
+// ---------- data ----------
+let D = ls.get('qf-data', { saved: [], grocery: [], todos: [], dawats: [] }); D.dawats = D.dawats || [];
+let saveTimer = null;
+function persist(){
+  ls.set('qf-data', D); render();
+  clearTimeout(saveTimer); $('sync').textContent = 'Saving…';
+  saveTimer = setTimeout(async () => {
+    try{
+      const r = await apiFetch('/api/data', { method:'PUT', headers:{ 'content-type':'application/json' }, body: JSON.stringify(D) });
+      $('sync').textContent = r.ok ? 'Synced' : 'Saved on this phone';
+    }catch(e){ $('sync').textContent = 'Saved on this phone'; }
+  }, 700);
+}
+(async () => {
+  try{
+    const r = await apiFetch('/api/data');
+    const j = await r.json();
+    if(j.data && (j.data.updatedAt || 0) > (D.updatedAt || 0)){ D = { saved: [], grocery: [], todos: [], dawats: [], ...j.data }; ls.set('qf-data', D); render(); }
+    $('sync').textContent = 'Synced';
+  }catch(e){ $('sync').textContent = 'Offline'; }
+})();
+const touch = () => { D.updatedAt = Date.now(); persist(); };
+
+// ---------- AI ----------
+const blobToB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
+async function ai(prompt, images = [], tier){
+  const imgs = await Promise.all(images.map(blobToB64));
+  const res = await apiFetch('/api/find', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ prompt, images: imgs, tier }) });
+  if(res.status === 429) throw { code:'rate_limited' };
+  const d = await res.json().catch(() => ({}));
+  if(!res.ok) throw { code:'error', message: d.error };
+  return d.result;
+}
+const nowCtx = () => { const n = new Date(); return `Now is ${n.toLocaleString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})} (local time). Write dates as local "YYYY-MM-DDTHH:MM".`; };
+
+// ---------- images ----------
+function loadImg(file){ return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+function toJpeg(src, w, h, max = 1280, q = .85){
+  const k = Math.min(1, max / Math.max(w, h)); const c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(b => r({ blob: b, w: c.width, h: c.height, url: c.toDataURL('image/jpeg', .7) }), 'image/jpeg', q));
+}
+async function fileToImgs(file){
+  const img = await loadImg(file);
+  const big = await toJpeg(img, img.naturalWidth, img.naturalHeight);
+  const th = await toJpeg(img, img.naturalWidth, img.naturalHeight, 360, .7);
+  return { blob: big.blob, thumb: th.url, src: img.src };
+}
+
+// ---------- store links ----------
+const enc = encodeURIComponent;
+const LINKS = {
+  amazon: q => ['Amazon', 'amz', `https://www.amazon.com/s?k=${enc(q)}`],
+  walmart: q => ['Walmart', 'wmt', `https://www.walmart.com/search?q=${enc(q)}`],
+  target: q => ['Target', '', `https://www.target.com/s?searchTerm=${enc(q)}`],
+  costco: q => ['Costco', '', `https://www.costco.com/s?keyword=${enc(q)}`],
+  heb: q => ['H-E-B', 'heb', `https://www.heb.com/search/?q=${enc(q)}`],
+  instacart: q => ['Instacart', '', `https://www.instacart.com/store/s?k=${enc(q)}`],
+  google: q => ['Google Shopping', 'ggl', `https://www.google.com/search?tbm=shop&q=${enc(q)}`],
+  kroger: q => ['Kroger', '', `https://www.kroger.com/search?query=${enc(q)}`],
+  samsclub: q => ["Sam's Club", '', `https://www.samsclub.com/s/${enc(q)}`],
+  wholefoods: q => ['Whole Foods', '', `https://www.wholefoodsmarket.com/search?text=${enc(q)}`],
+  aldi: q => ['Aldi', '', `https://www.aldi.us/results?q=${enc(q)}`],
+  bestbuy: q => ['Best Buy', '', `https://www.bestbuy.com/site/searchpage.jsp?st=${enc(q)}`],
+  cvs: q => ['CVS', '', `https://www.cvs.com/search?searchTerm=${enc(q)}`],
+  walgreens: q => ['Walgreens', '', `https://www.walgreens.com/search/results.jsp?Ntt=${enc(q)}`],
+  homedepot: q => ['Home Depot', '', `https://www.homedepot.com/s/${enc(q)}`],
+  lowes: q => ["Lowe's", '', `https://www.lowes.com/search?searchTerm=${enc(q)}`],
+  ebay: q => ['eBay', '', `https://www.ebay.com/sch/i.html?_nkw=${enc(q)}`]
+};
+const STORE_RE = [['amazon',/amazon/i],['walmart',/walmart/i],['target',/\btarget\b/i],['costco',/costco/i],['heb',/h-?e-?b\b/i],['kroger',/kroger/i],['samsclub',/sam'?s club/i],['wholefoods',/whole foods/i],['aldi',/\baldi\b/i],['bestbuy',/best ?buy/i],['cvs',/\bcvs\b/i],['walgreens',/walgreens/i],['homedepot',/home depot/i],['lowes',/lowe'?s/i],['ebay',/\bebay\b/i],['instacart',/instacart/i]];
+const storeKey = n => (STORE_RE.find(([, re]) => re.test(String(n || ''))) || [])[0] || '';
+const BASIC = ['walmart','target','amazon','costco'];
+const money = n => typeof n === 'number' && isFinite(n) ? '$' + n.toFixed(2) : '';
+// Store-site links open the store's app when installed (iOS/Android universal links), otherwise the website.
+const STORE_HOST = { amazon:'amazon.com', walmart:'walmart.com', target:'target.com', costco:'costco.com', heb:'heb.com', kroger:'kroger.com', samsclub:'samsclub.com', wholefoods:'wholefoodsmarket.com', aldi:'aldi.us', bestbuy:'bestbuy.com', cvs:'cvs.com', walgreens:'walgreens.com', homedepot:'homedepot.com', lowes:'lowes.com', ebay:'ebay.com', instacart:'instacart.com' };
+// ----- My stores (user's list; synced) -----
+const DEFAULT_STORES = ['walmart','target','costco','heb','amazon','ebay'];
+const normName = x => String(x || '').toLowerCase().replace(/^the\s+/, '').replace(/\.com\b/, '').replace(/[^a-z0-9]/g, '');
+const hostOf = u => { try{ return new URL(u).hostname.replace(/^www\./, ''); }catch(e){ return ''; } };
+function knownStore(k){
+  const [n, , u] = LINKS[k]('QQQ');
+  return { id: k, key: k, name: n, site: 'https://www.' + STORE_HOST[k], search: u.replace('QQQ', '{q}'), on: true };
+}
+function ensureStores(){
+  if(!Array.isArray(D.stores) || !D.stores.length) D.stores = DEFAULT_STORES.map(knownStore);
+  if(!Array.isArray(D.cmpSel)) D.cmpSel = D.stores.map(x => x.id);
+}
+ensureStores();
+const myStores = () => D.stores.filter(x => x.on !== false);
+function findMyStore(name){
+  const n = normName(name), k = storeKey(name); if(!n) return null;
+  return D.stores.find(x => (k && x.key === k) || (() => { const m = normName(x.name); return m && (n === m || n.includes(m) || m.includes(n)); })()) || null;
+}
+const storeSearch = (st, q) => st.search && st.search.includes('{q}') ? st.search.replace('{q}', encodeURIComponent(q || '')) : `https://www.google.com/search?q=${encodeURIComponent((q || '') + ' site:' + hostOf(st.site))}`;
+const storeCls = st => st.key && LINKS[st.key] ? LINKS[st.key]('')[1] : '';
+const myStoreBtns = (q, list) => (list || myStores()).map(st => `<a class="store ${storeCls(st)}" data-sk="${esc(st.key || st.id)}" href="${esc(storeSearch(st, q))}" target="_blank" rel="noopener" data-copy="${esc(cleanTitle(q))}">${esc(st.name)}</a>`).join('');
+function storeUrl(storeName, url, title){
+  const ms = findMyStore(storeName), k = storeKey(storeName);
+  const host = (ms && hostOf(ms.site)) || STORE_HOST[k];
+  try{ if(url && (!host || hostOf(url).endsWith(host))) return url; }catch(e){}
+  if(ms) return storeSearch(ms, title);                     // not the store's own page → search the store for the product
+  return k && LINKS[k] ? LINKS[k](title || '')[2] : url;
+}
+const cleanTitle = t => String(t || '').replace(/\s*[\(\[].*?[\)\]]/g, '').split(/ [|·–-] /)[0].trim().slice(0, 80);
+const orderLink = (store, url, title, label, cls) => `<a class="store ${cls}" href="${esc(storeUrl(store, url, cleanTitle(title)))}" target="_blank" rel="noopener" data-copy="${esc(cleanTitle(title))}">${label}</a>`;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-copy]'); if(!a || !a.dataset.copy) return;
+  try{ navigator.clipboard.writeText(a.dataset.copy).then(() => toast('Product name copied. Paste it in the app’s search if needed'), () => {}); }catch(err){}
+});
+const buyBtn = it => it && it.buy && it.buy.url ? orderLink(it.buy.store, it.buy.url, it.buy.title || it.name, `${it.buy.search ? 'Shop at' : 'Order at'} ${esc(it.buy.store)}${it.buy.price != null ? ' · ' + money(it.buy.price) : ''}`, 'buy') : '';
+let lastStore = '';
+document.addEventListener('click', e => { const a = e.target.closest('a[data-sk]'); if(a) lastStore = a.dataset.sk; });
+const PICK_STORES = null; // replaced by My stores
+// "Shop from" picker: choose a store, optionally the price you saw and the product link
+function shopFrom(it, query, onSave, title){
+  const curSt = it && it.buy ? findMyStore(it.buy.store) : null; const cur = curSt ? curSt.id : '';
+  let pick = cur || (D.stores.find(x => x.id === lastStore || x.key === lastStore) || {}).id || '';
+  sheet(title || 'Shop from which store?', `<form id="sfForm" style="display:grid;gap:12px">
+    <div class="chips" id="sfStores">${D.stores.map(st => `<button type="button" class="chip ${st.id === pick ? 'on' : ''}" data-k="${esc(st.id)}">${esc(st.name)}</button>`).join('')}<button type="button" class="chip" id="sfMore">+ Add store</button></div>
+    <label>Price you saw (optional)<input class="fin" id="sfPrice" inputmode="decimal" placeholder="e.g. 17.48" value="${it && it.buy && it.buy.price != null ? esc(it.buy.price) : ''}"></label>
+    <label>Product link (optional)<input class="fin" id="sfUrl" inputmode="url" placeholder="Paste the link from the store page" value="${it && it.buy && it.buy.url && !it.buy.search ? esc(it.buy.url) : ''}"></label>
+    <button class="btn yel" id="sfGo">Save</button>
+    <button type="button" class="btn ghost" id="sfSkip">${cur ? 'Remove store' : 'Skip, no store'}</button>
+    <p class="sync" style="margin:0">Tip: open the store buttons first to check prices, then pick the one you want here. On the store page, use Share → Copy to copy the link.</p></form>`);
+  $('sfStores').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { pick = b.dataset.k; $('sfStores').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); });
+  $('sfForm').onsubmit = e => {
+    e.preventDefault();
+    if(!pick){ toast('Pick a store, or tap Skip'); return; }
+    const price = parseFloat(String($('sfPrice').value).replace(/[^0-9.]/g, ''));
+    let url = $('sfUrl').value.trim(); const m = url.match(/https?:\/\/\S+/); url = m ? m[0] : '';
+    const st = D.stores.find(x => x.id === pick); if(!st) return;
+    onSave({ store: st.name, price: isFinite(price) ? price : null, url: url || storeSearch(st, query), search: !url });
+    closeSheet();
+  };
+  $('sfSkip').onclick = () => { onSave(null); closeSheet(); };
+  $('sfMore').onclick = () => openStores(() => shopFrom(it, query, onSave, title));
+}
+const storeBtns = (q, keys) => keys.map(k => { const [n, c, u] = LINKS[k](q); return `<a class="store ${c}" data-sk="${k}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`; }).join('');
+const SHOP = ['walmart','target','amazon','costco','samsclub','kroger','heb','google'];
+const GROC = ['walmart','target','amazon','costco','heb','kroger','instacart'];
+
+// ---------- ui helpers ----------
+function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), t.length > 60 ? 6000 : 2200); }
+function sheet(title, html){ $('shTitle').textContent = title; $('shBody').innerHTML = html; $('sheet').classList.add('show'); }
+const closeSheet = () => $('sheet').classList.remove('show');
+$('shX').onclick = closeSheet;
+$('sheet').onclick = e => { if(e.target.id === 'sheet') closeSheet(); };
+const spinner = t => `<div class="spin"><i></i>${esc(t)}</div>`;
+const errText = e => e && e.code === 'rate_limited' ? 'Too many requests — wait a few seconds.' : e && e.message ? `AI error: ${String(e.message).slice(0, 120)}` : 'Something went wrong. Check your connection and try again.';
+
+function go(v){
+  document.querySelectorAll('.view').forEach(x => x.hidden = x.id !== 'v-' + v);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  if(location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => go(t.dataset.v));
+go((location.hash.slice(1) in { find:1, saved:1, grocery:1, dawat:1, todo:1 }) ? location.hash.slice(1) : 'find');
+
+// ---------- voice ----------
+{
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(SR) document.querySelectorAll('.mic').forEach(mic => {
+    mic.hidden = false; let rec = null;
+    mic.onclick = () => {
+      if(rec){ rec.stop(); return; }
+      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true;
+      rec.onresult = e => { $('q').value = Array.from(e.results).map(r => r[0].transcript).join(' ').trim(); };
+      rec.onend = () => { mic.classList.remove('on'); rec = null; if($('q').value.trim()) ask(); };
+      rec.onerror = () => mic.classList.remove('on');
+      try{ rec.start(); mic.classList.add('on'); }catch(e){ rec = null; }
+    };
+  });
+}
+
+// ---------- picture picker ----------
+let pic = null;         // {blob, thumb, src} attached on the Find tab
+let picTarget = null;   // where the next chosen photo goes
+function choosePic(target){ picTarget = target; $('picFile').click(); }
+$('picFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  const p = await fileToImgs(f);
+  if(picTarget === 'saved') return saveFromPhoto(p);
+  if(picTarget === 'grocery') return groceryFromPhoto(p);
+  pic = p; $('refImg').src = p.src; $('ref').classList.add('show');
+  sheet('What should I do with it?', `<div style="display:grid;gap:10px">
+    <button class="btn yel" data-a="store">Find it on the shelf</button>
+    <button class="btn dark" data-a="online">Find it online (Amazon, Walmart…)</button>
+    <button class="btn ghost" data-a="save">Save it for later</button>
+    <button class="btn ghost" data-a="groc">Add to grocery list</button></div>`);
+  $('shBody').querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a; closeSheet();
+    if(a === 'store') startStore($('q').value.trim(), pic);
+    if(a === 'online') shopOnline($('q').value.trim(), pic);
+    if(a === 'save') saveFromPhoto(pic);
+    if(a === 'groc') groceryFromPhoto(pic);
+  });
+};
+$('picBtn').onclick = () => choosePic('find');
+$('refX').onclick = () => { pic = null; $('ref').classList.remove('show'); };
+
+// ---------- identify a product (photo or name) ----------
+async function identify(name, p){
+  const prompt = `Identify the product ${p ? 'in the photo' : `"${name}"`}${p && name ? ` (the user says: "${name}")` : ''} so the user can buy it online.
+${p ? 'Study the photo closely: read every word on the label or packaging, logos, model numbers, sizes and counts; note colour, material, shape and pattern.' : ''}
+Return ONLY JSON:
+{"name":"specific product name","brand":"brand or empty","model":"model/variant/flavour or empty","size":"size, capacity or count or empty","color":"main colour(s) or empty",
+ "desc":"one short sentence","category":"one or two words","price":"typical US price range like $8–12, or empty if unsure",
+ "query":"the most precise search words for this exact product (brand + product + model/variant + size + colour as relevant)",
+ "options":[{"label":"Exact match","query":"..."},{"label":"Same look, other brands","query":"generic description with colour/material/style, no brand"},{"label":"Budget pick","query":"..."},{"label":"Popular alternative","query":"..."}]}
+Give 3–4 options; each query must be specific enough to find good matches on Amazon or Walmart.`;
+  return ai(prompt, p ? [p.blob] : [], p ? undefined : 'quick');
+}
+function foundBtns(it){
+  const q = it.query || it.name;
+  const f = it.found && Array.isArray(it.found.stores) ? it.found.stores : null;
+  if(!f) return `<div class="stores">${myStoreBtns(q)}</div>`;
+  if(!f.length) return `<div class="sync" style="font-size:13px">Not found in your stores last time you compared.</div><details class="opts"><summary>Search stores anyway</summary><div class="stores">${myStoreBtns(q)}</div></details>`;
+  const hit = new Set(f.map(x => (findMyStore(x.n) || {}).id).filter(Boolean));
+  const others = myStores().filter(st => !hit.has(st.id));
+  return `<div class="sync" style="font-size:13px;margin-top:2px">Found at ${f.length} store${f.length > 1 ? 's' : ''}:</div>
+    <div class="stores">${f.slice(0, 8).map(x => orderLink(x.n, x.url, q, `✓ ${esc(x.n)}${x.price != null ? ' · ' + money(x.price) : ''}`, 'found')).join('')}</div>
+    ${others.length ? `<details class="opts"><summary>Other stores</summary><div class="stores">${myStoreBtns(q, others)}</div></details>` : ''}`;
+}
+function optionRows(it){
+  const opts = Array.isArray(it.options) ? it.options.filter(o => o && o.query).slice(0, 4) : [];
+  if(!opts.length) return '';
+  return `<details class="opts"><summary>${opts.length} search options</summary>${opts.map(o => `
+    <div class="opt"><div><b>${esc(o.label || 'Option')}</b><small>${esc(o.query)}</small></div>
+    <div class="stores" style="margin:0">${myStoreBtns(o.query, myStores().slice(0, 4))}</div></div>`).join('')}</details>`;
+}
+function productCard(it, opts = {}){
+  return `<article class="pcard">
+    ${it.thumb ? `<div class="ph"><img src="${esc(it.thumb)}" alt=""></div>` : ''}
+    <div class="body">
+      <h3>${esc(it.name)}</h3>
+      <div class="meta">${esc([it.brand, it.model, it.size, it.color, it.category].filter(Boolean).join(' · '))}${it.price ? ` · <span class="price">${esc(it.price)}</span>` : ''}</div>
+      ${it.desc ? `<div style="font-size:14px">${esc(it.desc)}</div>` : ''}
+      ${it.buy ? `<div class="stores">${buyBtn(it)}</div>` : ''}
+      ${foundBtns(it)}
+      ${optionRows(it)}
+      ${opts.actions || ''}
+    </div></article>`;
+}
+async function shopOnline(name, p){
+  if(!name && !p){ $('q').focus(); return; }
+  sheet('Find it online', spinner(p ? 'Looking at your picture…' : 'Looking it up…'));
+  try{
+    const r = await identify(name, p);
+    const it = { id: rid(), ...r, thumb: p ? p.thumb : '', ts: Date.now() };
+    const alts = '';
+    $('shBody').innerHTML = `<div class="cards" style="margin-top:0">${productCard(it, { actions: `${COMPARE_ON ? '<button class="btn dark sm" id="cmpIt" style="width:100%;margin-top:6px">Compare prices at all stores</button>' : ''}<div class="acts"><button class="btn yel sm" id="svIt">Save for later</button><button class="btn ghost sm" id="grIt">Add to grocery</button></div>` })}</div>
+      ${alts ? `<div class="label">Similar</div>${alts}` : ''}
+      <p class="sync" style="margin-top:14px">Store buttons open a search on each site. The price under the name is a typical estimate. ${COMPARE_ON ? 'Tap Compare for live prices.' : ''}</p>`;
+    if($('cmpIt')) $('cmpIt').onclick = () => compare(it.query || it.name, null, it);
+    $('svIt').onclick = () => shopFrom(null, it.query || it.name, buy => { D.saved.unshift({ ...it, buy }); touch(); toast(buy ? `Saved · shop at ${buy.store}` : 'Saved for later'); }, 'Save for later: which store?');
+    $('grIt').onclick = () => shopFrom(null, it.query || it.name, buy => addGrocery([{ name: it.name, cat: guessAisle(it.category), buy }], it.thumb), 'Add to grocery: which store?');
+  }catch(e){ $('shBody').innerHTML = `<div class="answer">${esc(errText(e))}</div>`; }
+}
+
+// ---------- price compare ----------
+let COMPARE_ON = false; // turns on automatically when a SerpApi key is set on the server
+apiFetch('/api/prices').then(r => r.json()).then(j => { if(j && j.on){ COMPARE_ON = true; render(); } }).catch(() => {});
+async function compare(query, target, base){
+  if(!COMPARE_ON){ toast('Price compare is paused'); return; }
+  ensureStores();
+  const sel = () => D.stores.filter(st => D.cmpSel.includes(st.id));
+  const chipsHtml = () => `<div class="label" style="margin-top:4px">Compare at</div><div class="chips cmpchips" id="cmpChips">${D.stores.map(st => `<button type="button" class="chip ${D.cmpSel.includes(st.id) ? 'on' : ''}" data-cs="${esc(st.id)}">${esc(st.name)}</button>`).join('')}<button type="button" class="chip ${D.cmpOthers ? 'on' : ''}" data-cs="__others">Other stores</button><button type="button" class="chip" id="cmpEdit">Edit stores</button></div>`;
+  const wireChips = after => {
+    const box = $('cmpChips'); if(!box) return;
+    box.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => {
+      const id = b.dataset.cs;
+      if(id === '__others') D.cmpOthers = !D.cmpOthers;
+      else D.cmpSel = D.cmpSel.includes(id) ? D.cmpSel.filter(x => x !== id) : [...D.cmpSel, id];
+      touch(); after();
+    });
+    $('cmpEdit').onclick = () => openStores(() => compare(query, target, base));
+  };
+  const LOAD = sel().length ? sel() : myStores();
+  const LINES = ['Your assistant is hunting for the best price…', ...LOAD.slice(0, 6).map((st, i) => [`Checking ${st.name} shelves…`, `Peeking at ${st.name}…`, `Asking ${st.name} nicely…`, `Sizing up ${st.name}…`, `Haggling with ${st.name}…`, `Scanning ${st.name}…`][i % 6]), 'Lining up the deals…'];
+  sheet('Compare prices', `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>
+    <div class="hunt">
+      <div class="hunt-pic" aria-hidden="true">
+        <svg viewBox="0 0 96 96" class="hunt-bot"><rect width="96" height="96" rx="22" fill="#ffe14d"/><path d="M24 30a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H44l-12 10v-10a8 8 0 0 1-8-8z" fill="#141414"/><circle cx="39" cy="40" r="4.5" fill="#ffe14d"/><circle cx="57" cy="40" r="4.5" fill="#ffe14d"/><path d="M39 50c5 5 13 5 18 0" fill="none" stroke="#ffe14d" stroke-width="4" stroke-linecap="round"/></svg>
+        <span class="hunt-orbit"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></span>
+        <span class="hunt-tag t1">$</span><span class="hunt-tag t2">$</span><span class="hunt-tag t3">%</span>
+      </div>
+      <div class="hunt-line" id="huntLine" aria-live="polite">${esc(LINES[0])}</div>
+      <div class="hunt-bar"><i></i></div>
+    </div>
+    <div class="label">Browse while you wait</div>
+    ${LOAD.map((st, i) => `<div class="offer ghostrow" data-ls="${i}"><div class="orow"><b>${esc(st.name)}</b><span class="shim"></span></div><div class="stores" style="margin-top:6px"><a class="store" data-sk="${esc(st.key || st.id)}" href="${esc(storeSearch(st, query))}" target="_blank" rel="noopener" data-copy="${esc(cleanTitle(query))}">Search ${esc(st.name)}</a></div></div>`).join('')}`);
+  let li = 0;
+  const huntTimer = setInterval(() => {
+    li = (li + 1) % LINES.length; const el = $('huntLine'); if(!el){ clearInterval(huntTimer); return; }
+    el.textContent = LINES[li];
+    document.querySelectorAll('.ghostrow').forEach((r, i) => r.classList.toggle('lit', i === (li - 1 + LOAD.length) % LOAD.length));
+  }, 1300);
+  let res = { offers: [] };
+  try{
+    const r = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query }) });
+    if(r.status === 429) res.error = 'rate'; else res = await r.json();
+  }catch(e){ res.error = 'network'; }
+  clearInterval(huntTimer);
+  // cheapest offer per store
+  const by = {};
+  (res.offers || []).forEach(o => {
+    const ms = findMyStore(o.store), k = ms ? 'my:' + ms.id : (storeKey(o.store) || normName(o.store));
+    const name = ms ? ms.name : (storeKey(o.store) && LINKS[storeKey(o.store)] ? LINKS[storeKey(o.store)]('')[0] : String(o.store));
+    const cur = by[k];
+    if(o.price != null && (!cur || o.price < cur.price)) by[k] = { ...o, key: k, name, mine: ms ? ms.id : '' };
+  });
+  const all = Object.values(by).sort((a, b) => a.price - b.price);
+  // remember which of the user's stores carry it, for the item's store buttons
+  const found = { at: Date.now(), stores: all.filter(r => r.mine).map(r => ({ k: r.mine, n: r.name, price: r.price, url: storeUrl(r.name, r.url, cleanTitle(r.title || query)) })) };
+  if(target){ const it = (target.list === 'grocery' ? D.grocery : D.saved).find(x => x.id === target.id); if(it){ it.found = found; touch(); } }
+  if(base) base.found = found;
+  const src = res.source === 'google' ? 'Prices from Google Shopping.' : '';
+  const err = res.error === 'rate' ? 'Too many price checks, wait a minute.' : res.error ? 'Live prices are not available right now, so only store searches are shown.' : '';
+  const buyOf = r => ({ store: r.name, price: r.price, url: storeUrl(r.name, r.url, cleanTitle(r.title || query)), title: r.title || query });
+  const draw = () => {
+    const rows = all.filter(r => r.mine ? D.cmpSel.includes(r.mine) : D.cmpOthers);
+    const notFound = (res.source === 'google' ? sel().filter(st => !all.some(r => r.mine === st.id)) : sel());
+    const best = rows[0];
+    const actions = i => target
+      ? `<button class="btn yel sm" data-pick="${i}">Choose</button>`
+      : `<button class="btn yel sm" data-grc="${i}">+ Grocery</button><button class="btn ghost sm" data-sav="${i}">Save</button>`;
+    $('shBody').innerHTML = `<div class="answer" style="margin-top:0"><b>${esc(query)}</b>${best ? `<br>Cheapest: <b>${esc(best.name)} ${money(best.price)}</b>` : ''}</div>
+      ${chipsHtml()}
+      ${err ? `<p class="sync">${esc(err)}</p>` : ''}
+      ${!rows.length && !err ? `<div class="empty-note">No prices at the stores you picked. ${all.length ? `Tap “Other stores” to see ${all.length} other result${all.length > 1 ? 's' : ''}.` : 'Try a shorter name.'}</div>` : ''}
+      ${rows.map((r, i) => `<div class="offer pop ${r === best ? 'best' : ''}" style="animation-delay:${Math.min(i, 12) * 90}ms">
+        <div class="orow"><b>${esc(r.name)}${r === best ? ' <span class="due soon">Cheapest</span>' : ''}${r.mine ? '' : ' <span class="due">Other</span>'}</b><span class="oprice">${money(r.price)}</span></div>
+        <small>${esc([r.title, r.note].filter(Boolean).join(' · '))}</small>
+        <div class="stores" style="margin-top:6px">${orderLink(r.name, r.url, r.title || query, 'Order', 'ggl')}${actions(i)}</div>
+      </div>`).join('')}
+      ${notFound.length ? `<div class="nf">Not found at ${notFound.map(st => `<a href="${esc(storeSearch(st, query))}" target="_blank" rel="noopener" data-copy="${esc(cleanTitle(query))}">${esc(st.name)}</a>`).join(', ')}<span> (tap to search anyway)</span></div>` : ''}
+      ${src ? `<p class="sync">${esc(src)}</p>` : ''}`;
+    wireChips(draw);
+    const q = x => $('shBody').querySelectorAll(x);
+    q('[data-pick]').forEach(b => b.onclick = () => {
+      const r = rows[+b.dataset.pick]; const it = (target.list === 'grocery' ? D.grocery : D.saved).find(x => x.id === target.id); if(!it) return;
+      it.buy = buyOf(r); touch(); closeSheet(); toast(`Set to order from ${r.name}`);
+    });
+    q('[data-grc]').forEach(b => b.onclick = () => { const r = rows[+b.dataset.grc]; addGrocery([{ name: base && base.name || query, cat: guessAisle(base && base.category || query), buy: buyOf(r) }], base && base.thumb); b.textContent = 'Added ✓'; b.disabled = true; });
+    q('[data-sav]').forEach(b => b.onclick = () => { const r = rows[+b.dataset.sav]; D.saved.unshift({ ...(base || {}), id: rid(), name: base && base.name || r.title || query, query: base && base.query || query, buy: buyOf(r), ts: Date.now() }); touch(); b.textContent = 'Saved ✓'; b.disabled = true; });
+  };
+  draw();
+}
+
+// ---------- my stores manager ----------
+function openStores(onDone){
+  ensureStores();
+  sheet('My stores', `<p class="sync" style="margin-top:0">These stores appear on your items and in price compare.</p>
+    <div id="stList">${D.stores.map(st => `<div class="item"><div class="txt">${esc(st.name)}<small><a href="${esc(st.site)}" target="_blank" rel="noopener">${esc(hostOf(st.site) || st.site)}</a></small></div>
+      <label class="tog"><input type="checkbox" data-on="${esc(st.id)}" ${st.on !== false ? 'checked' : ''}> Show</label>
+      <button class="x" data-rm="${esc(st.id)}" aria-label="Remove ${esc(st.name)}">✕</button></div>`).join('')}</div>
+    <form class="addrow" id="stForm"><input id="stIn" placeholder="Add a store: Kroger, Lowe's, Sephora…" enterkeyhint="search"><button class="btn yel sm">Find</button></form>
+    <div id="stOut"></div>
+    ${onDone ? '<button class="btn dark" style="width:100%;margin-top:8px" id="stDone">Done</button>' : ''}
+    <button class="btn ghost sm" style="width:100%;margin-top:8px" id="stReset">Reset to standard stores</button>`);
+  $('stList').querySelectorAll('[data-on]').forEach(c => c.onchange = () => { const st = D.stores.find(x => x.id === c.dataset.on); if(st){ st.on = c.checked; touch(); } });
+  $('stList').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { D.stores = D.stores.filter(x => x.id !== b.dataset.rm); D.cmpSel = D.cmpSel.filter(x => x !== b.dataset.rm); touch(); openStores(onDone); });
+  $('stReset').onclick = () => { D.stores = DEFAULT_STORES.map(knownStore); D.cmpSel = D.stores.map(x => x.id); touch(); openStores(onDone); };
+  if($('stDone')) $('stDone').onclick = () => onDone();
+  $('stForm').onsubmit = async e => {
+    e.preventDefault(); const name = $('stIn').value.trim(); if(!name) return;
+    const exist = findMyStore(name); if(exist){ toast(`${exist.name} is already in your list`); return; }
+    const out = $('stOut'); out.innerHTML = spinner(`Looking up “${name}”…`);
+    let cands = [];
+    const k = storeKey(name);
+    if(k && LINKS[k] && STORE_HOST[k]) cands = [{ ...knownStore(k), note: 'Well-known US store' }];
+    else{
+      try{
+        const r = await ai(`The user wants to add a store called "${name}" to a US shopping app.
+Identify the real retailer(s) they most likely mean (US first). If the name is ambiguous, give up to 3 possibilities, best first. If it is not a real store, return an empty list.
+For each: official name, main US website, a short note (what it sells / where), and the site's product search URL with {q} where the search words go (only if you know it; else empty).
+Return ONLY JSON: {"stores":[{"name":"","website":"https://...","search":"https://.../search?q={q}","note":""}]}`, [], 'quick');
+        cands = (r && Array.isArray(r.stores) ? r.stores : []).filter(x => x && x.name && /^https?:\/\//.test(x.website || '')).slice(0, 3)
+          .map(x => ({ id: 'st' + rid(), key: '', name: String(x.name).slice(0, 40), site: x.website, search: /^https?:\/\/.*\{q\}/.test(x.search || '') ? x.search : '', note: String(x.note || '').slice(0, 90), on: true }));
+      }catch(err){ out.innerHTML = `<div class="answer">${esc(errText(err))}</div>`; return; }
+    }
+    if(!cands.length){ out.innerHTML = `<div class="answer">I couldn't find a store called “${esc(name)}”. Check the spelling, or try its website name (like “sephora.com”).</div>`; return; }
+    out.innerHTML = `<div class="label">Is this the right one?</div>` + cands.map((c, i) => `<div class="offer">
+      <div class="orow"><b>${esc(c.name)}</b></div>
+      <small><a href="${esc(c.site)}" target="_blank" rel="noopener">${esc(hostOf(c.site))}</a>${c.note ? ' · ' + esc(c.note) : ''}</small>
+      <div class="stores" style="margin-top:6px"><button class="store buy" data-add="${i}">${i ? 'Add this one' : 'Yes, add it'}</button><a class="store" href="${esc(storeSearch(c, 'milk'))}" target="_blank" rel="noopener">Test search</a></div></div>`).join('')
+      + `<button class="btn ghost sm" style="width:100%" id="stNone">None of these</button>`;
+    out.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const c = cands[+b.dataset.add]; delete c.note; D.stores.push(c); D.cmpSel.push(c.id); touch(); toast(`${c.name} added`); openStores(onDone); });
+    $('stNone').onclick = () => { out.innerHTML = ''; $('stIn').focus(); };
+  };
+}
+
+// ---------- saved ----------
+async function saveFromPhoto(p){
+  go('saved'); toast('Saving your item…');
+  const tmp = { id: rid(), name: 'Identifying…', thumb: p.thumb, ts: Date.now(), pending: true };
+  D.saved.unshift(tmp); render();
+  try{ const r = await identify('', p); Object.assign(tmp, r, { pending: false }); touch(); }
+  catch(e){ Object.assign(tmp, { name: 'Saved photo', pending: false, query: '' }); touch(); toast(errText(e)); }
+}
+$('savedPic').onclick = () => choosePic('saved');
+$('savedForm').onsubmit = async e => {
+  e.preventDefault(); const n = $('savedIn').value.trim(); if(!n) return; $('savedIn').value = '';
+  const tmp = { id: rid(), name: n, query: n, ts: Date.now(), pending: true }; D.saved.unshift(tmp); render();
+  try{ const r = await identify(n); Object.assign(tmp, r, { pending: false }); }catch(err){ tmp.pending = false; }
+  touch();
+};
+function renderSaved(){
+  const el = $('savedList');
+  if(!D.saved.length){ el.innerHTML = `<div class="empty-note">Snap a photo of anything you might buy later. It's saved here with links to Amazon, Walmart, Target and more.</div>`; return; }
+  el.innerHTML = `<div class="cards">${D.saved.map(it => productCard(it, { actions: `<div class="acts">${!it.query && it.thumb ? `<button class="btn yel sm" data-re="${esc(it.id)}">Identify again</button>` : ''}<button class="btn yel sm" data-sf="${esc(it.id)}">${it.buy ? 'Change store' : 'Shop from…'}</button><button class="btn ghost sm" data-g="${esc(it.id)}">Add to grocery</button><button class="btn ghost sm" data-del="${esc(it.id)}">Remove</button></div>${COMPARE_ON && it.query ? `<button class="btn dark sm" data-cmp="${esc(it.id)}" style="width:100%">${it.buy ? 'Compare again' : 'Compare prices'}</button>` : ''}` })).join('')}</div>`;
+  el.querySelectorAll('[data-cmp]').forEach(b => b.onclick = () => { const it = D.saved.find(x => x.id === b.dataset.cmp); if(it) compare(it.query || it.name, { list:'saved', id: it.id }); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { D.saved = D.saved.filter(x => x.id !== b.dataset.del); touch(); });
+  el.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { const it = D.saved.find(x => x.id === b.dataset.sf); if(it) shopFrom(it, it.query || it.name, buy => { it.buy = buy; touch(); toast(buy ? `Shop at ${buy.store}` : 'Store removed'); }); });
+  el.querySelectorAll('[data-re]').forEach(b => b.onclick = async () => {
+    const it = D.saved.find(x => x.id === b.dataset.re); if(!it) return;
+    b.textContent = 'Identifying…'; b.disabled = true;
+    try{ const blob = await (await fetch(it.thumb)).blob(); const r = await identify('', { blob }); Object.assign(it, r); touch(); }
+    catch(e){ toast(errText(e)); b.textContent = 'Identify again'; b.disabled = false; }
+  });
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const it = D.saved.find(x => x.id === b.dataset.g); if(it) addGrocery([{ name: it.name, cat: guessAisle(it.category), buy: it.buy }], it.thumb); });
+}
+
+// ---------- grocery ----------
+function guessAisle(c){ c = String(c || '').toLowerCase(); return AISLES.find(a => a.toLowerCase().split(/[ &]+/).some(w => w.length > 3 && c.includes(w))) || 'Other'; }
+function addGrocery(items, thumb){
+  let n = 0;
+  items.forEach(i => {
+    const name = String(i.name || '').trim(); if(!name) return;
+    const ex = D.grocery.find(g => !g.done && g.name.toLowerCase() === name.toLowerCase());
+    if(ex){ if(i.qty) ex.qty = i.qty; return; }
+    D.grocery.push({ id: rid(), name, qty: i.qty || '', cat: AISLES.includes(i.cat) ? i.cat : guessAisle(i.cat || name), done: false, thumb: thumb || '', buy: i.buy || null, ts: Date.now() }); n++;
+  });
+  touch(); toast(n ? `Added ${n} to grocery list` : 'Already on your list');
+}
+async function parseGrocery(text, p){
+  const prompt = `${p ? `Look at the photo (it may be a product, a fridge or pantry, a receipt, or a handwritten list)${text ? ` — the user says: "${text}"` : ''}.` : `The user wants to add these to a grocery list: "${text}".`}
+List the grocery items to buy. Keep names short and normal ("Whole milk", "Bananas"). If quantities are given or obvious, include them.
+Each item's aisle must be one of: ${AISLES.join(', ')}.
+Return ONLY JSON: {"items":[{"name":"","qty":"","cat":""}]}`;
+  const r = await ai(prompt, p ? [p.blob] : [], p ? undefined : 'quick');
+  return Array.isArray(r && r.items) ? r.items : [];
+}
+async function groceryFromPhoto(p){
+  go('grocery'); toast('Reading your picture…');
+  try{ const items = await parseGrocery('', p); addGrocery(items, items.length === 1 ? p.thumb : ''); if(!items.length) toast('No grocery items found in that picture'); }
+  catch(e){ toast(errText(e)); }
+}
+$('grocPic').onclick = () => choosePic('grocery');
+$('grocForm').onsubmit = async e => {
+  e.preventDefault(); const t = $('grocIn').value.trim(); if(!t) return; $('grocIn').value = '';
+  const simple = t.split(/,|\band\b|\n/).map(s => s.trim()).filter(Boolean);
+  addGrocery(simple.map(s => ({ name: s.charAt(0).toUpperCase() + s.slice(1), cat: guessAisle(s) })));
+  // sort into aisles in the background
+  try{
+    const items = await parseGrocery(t);
+    const map = {}; items.forEach(i => map[String(i.name || '').toLowerCase()] = i);
+    D.grocery.forEach(g => { if(simple.some(s => s.toLowerCase() === g.name.toLowerCase())){ const m = items.find(i => g.name.toLowerCase().includes(String(i.name).toLowerCase()) || String(i.name).toLowerCase().includes(g.name.toLowerCase())); if(m && AISLES.includes(m.cat)) g.cat = m.cat; } });
+    touch();
+  }catch(err){}
+};
+$('clearDone').onclick = () => { const n = D.grocery.filter(g => g.done).length; if(n) backup('checked grocery items'); D.grocery = D.grocery.filter(g => !g.done); touch(); toast(n ? `Cleared ${n}` : 'Nothing checked'); };
+function renderGrocery(){
+  const el = $('grocList');
+  if(!D.grocery.length){ el.innerHTML = `<div class="empty-note">Type items, or snap a photo of your fridge, a product or a handwritten list.</div>`; return; }
+  const groups = AISLES.map(a => [a, D.grocery.filter(g => g.cat === a).sort((x, y) => x.done - y.done)]).filter(g => g[1].length);
+  el.innerHTML = groups.map(([a, list]) => `<div class="group"><h3>${esc(a)}</h3>${list.map(g => `
+    <div class="item ${g.done ? 'done' : ''}">
+      <button class="check" data-c="${esc(g.id)}" aria-label="Got it">${g.done ? '✓' : ''}</button>
+      ${g.thumb ? `<img src="${esc(g.thumb)}" alt="">` : ''}
+      <div class="txt">${esc(g.name)}${g.qty ? `<small>${esc(g.qty)}</small>` : ''}${g.buy ? `<small>${esc(g.buy.store)}${g.buy.price != null ? ' · ' + money(g.buy.price) : ''}</small>` : ''}</div>
+      ${g.done ? '' : `<button class="x cmpx" data-gs="${esc(g.id)}" aria-label="Choose store" title="Choose store">🏪</button>`}
+      ${g.done || !COMPARE_ON ? '' : `<button class="x cmpx" data-gc="${esc(g.id)}" aria-label="Compare prices" title="Compare prices">$</button>`}
+      <button class="x" data-d="${esc(g.id)}" aria-label="Remove">✕</button>
+    </div>`).join('')}</div>`).join('');
+  el.querySelectorAll('[data-gs]').forEach(b => b.onclick = () => { const g = D.grocery.find(x => x.id === b.dataset.gs); if(g) shopFrom(g, g.name, buy => { g.buy = buy; touch(); toast(buy ? `Shop at ${buy.store}` : 'Store removed'); }); });
+  el.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { const g = D.grocery.find(x => x.id === b.dataset.gc); if(g) compare(g.name, { list:'grocery', id: g.id }); });
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const g = D.grocery.find(x => x.id === b.dataset.c); if(g){ g.done = !g.done; touch(); } });
+  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { D.grocery = D.grocery.filter(x => x.id !== b.dataset.d); touch(); });
+}
+function orderList(){
+  const need = D.grocery.filter(g => !g.done);
+  const html = !need.length && !D.saved.length ? `<div class="empty-note">Your grocery list is empty — nothing to order.</div>` :
+    (need.length ? `<div class="label" style="margin-top:0">Groceries (${need.length})</div>` + need.map(g => `
+      <div class="item" style="flex-wrap:wrap">${g.thumb ? `<img src="${esc(g.thumb)}" alt="">` : ''}<div class="txt">${esc(g.name)}${g.qty ? `<small>${esc(g.qty)}</small>` : ''}</div>
+      <button class="btn ghost sm" data-os="g:${esc(g.id)}">${g.buy ? 'Change store' : 'Choose store'}</button>
+      ${COMPARE_ON ? `<button class="btn ghost sm" data-oc="g:${esc(g.id)}">${g.buy ? 'Compare' : 'Compare prices'}</button>` : ''}
+      <div class="stores" style="width:100%;margin:0 0 4px">${g.buy ? buyBtn(g) : myStoreBtns(g.name)}</div></div>`).join('') : '') +
+    (D.saved.length ? `<div class="label">Saved for later (${D.saved.length})</div>` + D.saved.slice(0, 10).map(s => `
+      <div class="item" style="flex-wrap:wrap">${s.thumb ? `<img src="${esc(s.thumb)}" alt="">` : ''}<div class="txt">${esc(s.name)}${!s.buy && s.price ? `<small>${esc(s.price)}</small>` : ''}</div>
+      <button class="btn ghost sm" data-os="s:${esc(s.id)}">${s.buy ? 'Change store' : 'Choose store'}</button>
+      ${COMPARE_ON ? `<button class="btn ghost sm" data-oc="s:${esc(s.id)}">${s.buy ? 'Compare' : 'Compare prices'}</button>` : ''}
+      <div class="stores" style="width:100%;margin:0 0 4px">${s.buy ? buyBtn(s) : myStoreBtns(s.query || s.name)}</div></div>`).join('') : '') +
+    (need.length ? `<button class="btn ghost" style="width:100%;margin-top:12px" id="copyList">Copy list</button>` : '');
+  const priced = [...need, ...D.saved].filter(x => x.buy && typeof x.buy.price === 'number');
+  const total = priced.reduce((a, x) => a + x.buy.price, 0);
+  const stores = {}; [...need, ...D.saved].forEach(x => { if(x.buy){ const k = x.buy.store; stores[k] = stores[k] || { n: 0, t: 0 }; stores[k].n++; if(typeof x.buy.price === 'number') stores[k].t += x.buy.price; } });
+  const storeLine = Object.entries(stores).map(([k, v]) => `${esc(k)}: ${v.n} item${v.n > 1 ? 's' : ''}${v.t ? ' · ' + money(v.t) : ''}`).join('<br>');
+  sheet('What you need to order', (storeLine ? `<div class="answer" style="margin:0 0 10px"><b>By store</b><br>${storeLine}</div>` : '') + (priced.length ? `<div class="answer" style="margin:0 0 10px"><b>${money(total)}</b> for ${priced.length} item${priced.length > 1 ? 's' : ''} with a chosen store</div>` : '') + html);
+  $('shBody').querySelectorAll('[data-os]').forEach(b => b.onclick = () => { const [l, id] = b.dataset.os.split(':'); const it = (l === 'g' ? D.grocery : D.saved).find(x => x.id === id); if(it) shopFrom(it, it.query || it.name, buy => { it.buy = buy; touch(); setTimeout(orderList, 50); }); });
+  $('shBody').querySelectorAll('[data-oc]').forEach(b => b.onclick = () => { const [l, id] = b.dataset.oc.split(':'); const list = l === 'g' ? D.grocery : D.saved; const it = list.find(x => x.id === id); if(it) compare(it.query || it.name, { list: l === 'g' ? 'grocery' : 'saved', id }); });
+  const c = $('copyList'); if(c) c.onclick = () => { navigator.clipboard.writeText(need.map(g => `• ${g.name}${g.qty ? ' (' + g.qty + ')' : ''}`).join('\n')).then(() => toast('List copied'), () => toast('Could not copy')); };
+}
+$('orderBtn').onclick = orderList;
+
+// ---------- to-dos ----------
+let catFilter = 'All';
+function fmtDue(due){
+  if(!due) return ['', ''];
+  const d = new Date(due); if(isNaN(d)) return ['', ''];
+  const now = new Date(), diff = d - now, day = 864e5;
+  const sameDay = d.toDateString() === now.toDateString(), tmw = d.toDateString() === new Date(+now + day).toDateString();
+  const t = d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+  const label = sameDay ? `Today ${t}` : tmw ? `Tomorrow ${t}` : d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) + ` ${t}`;
+  return [label, diff < 0 ? 'late' : diff < day ? 'soon' : ''];
+}
+async function addTodos(text){
+  const prompt = `${nowCtx()}
+The user wants to add to-dos/reminders: "${text}".
+Split into separate tasks if there are several. Pick each task's category from: ${CATS.join(', ')}. If a date or time is said ("tomorrow", "Friday 3pm", "in 2 hours"), work out "due"; if only a day is said, use 09:00. No date → "".
+Return ONLY JSON: {"todos":[{"text":"short task","cat":"","due":""}]}`;
+  const r = await ai(prompt, [], 'quick');
+  const list = Array.isArray(r && r.todos) ? r.todos : [];
+  list.forEach(t => D.todos.push({ id: rid(), text: String(t.text || text), cat: CATS.includes(t.cat) ? t.cat : 'Other', due: t.due || '', done: false, ts: Date.now() }));
+  touch(); return list;
+}
+$('todoForm').onsubmit = async e => {
+  e.preventDefault(); const t = $('todoIn').value.trim(); if(!t) return; $('todoIn').value = '';
+  const tmp = { id: rid(), text: t, cat: 'Other', due: '', done: false, ts: Date.now(), pending: true }; D.todos.push(tmp); render();
+  try{ D.todos = D.todos.filter(x => x !== tmp); const l = await addTodos(t); toast(`Added ${l.length || 1} to-do${l.length > 1 ? 's' : ''}`); }
+  catch(err){ tmp.pending = false; D.todos.includes(tmp) || D.todos.push(tmp); touch(); }
+};
+function ics(t){
+  const d = new Date(t.due), p = n => String(n).padStart(2, '0');
+  const f = x => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`;
+  const e = x => String(x).replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, ' ');
+  const s = e(t.text);
+  const link = t.order ? APPS[appKey(t.order.app)].web(t.order.what) : location.origin + '/#todo';
+  const desc = t.order ? e(`Tap to order: ${link}${t.order.note ? ' — ' + t.order.note : ''}`) : s;
+  const body = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Assistant//EN','BEGIN:VEVENT',`UID:${t.id}@myassistant`,`DTSTAMP:${f(new Date())}`,`DTSTART:${f(d)}`,'DURATION:PT15M',`SUMMARY:${s}`,`DESCRIPTION:${desc}`,`URL:${link}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY',`DESCRIPTION:${s}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type:'text/calendar' })); a.download = 'reminder.ics'; document.body.appendChild(a); a.click(); a.remove();
+}
+function renderTodos(){
+  const used = ['All', ...CATS.filter(c => D.todos.some(t => t.cat === c))];
+  if(!used.includes(catFilter)) catFilter = 'All';
+  $('catChips').innerHTML = used.map(c => `<button class="chip ${c === catFilter ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  $('catChips').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { catFilter = b.dataset.cat; renderTodos(); });
+  const list = D.todos.filter(t => catFilter === 'All' || t.cat === catFilter);
+  const el = $('todoList');
+  if(!list.length){ el.innerHTML = `<div class="empty-note">Type or say a task like “pick up dry cleaning Saturday” — it's sorted into a category with its due time.</div>`; return; }
+  const cats = CATS.filter(c => list.some(t => t.cat === c));
+  const sorter = (a, b) => a.done - b.done || (a.due || '9') .localeCompare(b.due || '9');
+  el.innerHTML = cats.map(c => `<div class="group"><h3>${esc(c)}</h3>${list.filter(t => t.cat === c).sort(sorter).map(t => { const [lab, cls] = fmtDue(t.due); return `
+    <div class="item ${t.done ? 'done' : ''}" style="flex-wrap:wrap">
+      <button class="check" data-c="${esc(t.id)}" aria-label="Done">${t.done ? '✓' : ''}</button>
+      <div class="txt">${esc(t.text)}${t.pending ? '<small>Sorting…</small>' : ''}${t.order && t.order.note ? `<small>${esc(t.order.note)}</small>` : ''}</div>
+      ${lab ? `<span class="due ${t.done ? '' : cls}">${esc(lab)}</span>` : ''}
+      ${t.due && !t.done ? `<button class="x" data-cal="${esc(t.id)}" aria-label="Add reminder to calendar" title="Add to calendar">⏰</button>` : ''}
+      <button class="x" data-d="${esc(t.id)}" aria-label="Remove">✕</button>
+      ${t.order && !t.done ? `<div class="stores" style="width:100%;margin:2px 0 4px 38px">${appBtns(t.order, true)}</div>` : ''}
+    </div>`; }).join('')}</div>`).join('') + `<p class="sync" style="margin-top:12px">⏰ adds the reminder to your phone's calendar so it alerts you on time.</p>`;
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const t = D.todos.find(x => x.id === b.dataset.c); if(t){ t.done = !t.done; touch(); } });
+  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { D.todos = D.todos.filter(x => x.id !== b.dataset.d); touch(); });
+  el.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => { const t = D.todos.find(x => x.id === b.dataset.cal); if(t) ics(t); });
+}
+
+// ---------- dawats ----------
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const todayStr = () => ymd(new Date());
+const dayStr = n => ymd(new Date(Date.now() + n * 864e5));
+const fmtDay = s => { const d = new Date(s + 'T12:00'); return s === todayStr() ? 'today' : s === dayStr(1) ? 'tomorrow' : d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }); };
+const fmtTime = t => { if(!t) return ''; const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' }); };
+let calView = new Date(); calView.setDate(1);
+let calSel = '';
+$('calPrev').onclick = () => { calView.setMonth(calView.getMonth() - 1); renderDawats(); };
+$('calNext').onclick = () => { calView.setMonth(calView.getMonth() + 1); renderDawats(); };
+$('dwHost').onclick = () => dawatForm({ kind:'hosting', date: calSel || '' });
+$('dwInv').onclick = () => dawatForm({ kind:'invited', date: calSel || '' });
+function renderDawats(){
+  const y = calView.getFullYear(), m = calView.getMonth();
+  $('calMonth').textContent = calView.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const cells = ['S','M','T','W','T','F','S'].map(d => `<div class="cdow">${d}</div>`);
+  for(let i = 0; i < first; i++) cells.push('<div></div>');
+  for(let d = 1; d <= days; d++){
+    const ds = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const evs = D.dawats.filter(x => x.date === ds);
+    cells.push(`<button class="cday ${ds === todayStr() ? 'today' : ''} ${ds === calSel ? 'sel' : ''}" data-day="${ds}">${d}${evs.length ? `<span class="dots">${evs.slice(0, 3).map(e => `<i class="${e.kind === 'hosting' ? 'h' : 'v'}"></i>`).join('')}</span>` : ''}</button>`);
+  }
+  $('cal').innerHTML = cells.join('');
+  $('cal').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { calSel = calSel === b.dataset.day ? '' : b.dataset.day; renderDawats(); });
+  const sortD = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
+  const card = d => `
+    <div class="dw ${d.kind}">
+      <div class="orow"><b>${esc(d.title)}</b><span class="due ${d.kind === 'hosting' ? 'soon' : ''}">${d.kind === 'hosting' ? 'Hosting' : 'Invited'}</span></div>
+      <small>${esc(fmtDay(d.date))}${d.time ? ' · ' + esc(fmtTime(d.time)) : ''}${d.place ? ' · ' + esc(d.place) : ''}</small>
+      ${d.people ? `<small>${d.kind === 'hosting' ? 'Guests' : 'Host'}: ${esc(d.people)}</small>` : ''}
+      ${d.kind === 'hosting' && d.menu && d.menu.length ? `<small>Menu: ${d.menu.map(esc).join(', ')}</small>` : ''}
+      ${d.kind === 'invited' && d.bring ? `<small>Bring: ${esc(d.bring)}</small>` : ''}
+      ${d.kind === 'invited' && d.rsvp ? `<small>RSVP: ${esc(d.rsvp)}</small>` : ''}
+      ${d.notes ? `<small>${esc(d.notes)}</small>` : ''}
+      <div class="stores" style="margin-top:8px">
+        <button class="store" data-dwe="${esc(d.id)}">Edit</button>
+        ${d.time && d.date >= todayStr() ? `<button class="store" data-dwc="${esc(d.id)}">⏰ Phone alert</button>` : ''}
+        ${d.place ? `<a class="store" href="https://maps.apple.com/?q=${encodeURIComponent(d.place)}" target="_blank" rel="noopener">Directions</a>` : ''}
+        ${d.kind === 'hosting' && d.menu && d.menu.length ? `<button class="store buy" data-dwg="${esc(d.id)}">Ingredients → grocery</button>` : ''}
+        ${d.kind === 'invited' && d.bring ? `<button class="store" data-dwb="${esc(d.id)}">Add “bring” to list</button>` : ''}
+      </div>
+    </div>`;
+  // selected past day: show it on top
+  const pastSel = calSel && calSel < todayStr() ? D.dawats.filter(d => d.date === calSel).sort(sortD) : [];
+  const upcoming = D.dawats.filter(d => d.date >= todayStr()).sort(sortD);
+  const upDays = [...new Set(upcoming.map(d => d.date))];
+  let html = pastSel.length ? `<div class="label">Past · ${esc(fmtDay(calSel))}</div>${pastSel.map(card).join('')}` : '';
+  if(calSel && !D.dawats.some(d => d.date === calSel)) html += `<p class="sync">Nothing on ${esc(fmtDay(calSel))}. Tap “I’m hosting” or “I’m invited” to add one on this day.</p>`;
+  html += `<div class="label">All upcoming (${upcoming.length})</div>`;
+  html += upcoming.length ? upDays.map(ds => `<div class="dwday ${ds === calSel ? 'selgrp' : ''}" id="dwd-${ds}"><div class="dwdate">${esc(fmtDay(ds))}</div>${upcoming.filter(d => d.date === ds).map(card).join('')}</div>`).join('')
+    : `<div class="empty-note">No upcoming dawats. Tap “I’m hosting” or “I’m invited” to add one.</div>`;
+  $('dwList').innerHTML = html;
+  if(calSel && calSel >= todayStr()){ const g = document.getElementById('dwd-' + calSel); if(g) setTimeout(() => g.scrollIntoView({ behavior:'smooth', block:'start' }), 50); }
+  const find = id => D.dawats.find(x => x.id === id);
+  $('dwList').querySelectorAll('[data-dwe]').forEach(b => b.onclick = () => dawatForm(find(b.dataset.dwe)));
+  $('dwList').querySelectorAll('[data-dwc]').forEach(b => b.onclick = () => { const d = find(b.dataset.dwc); if(d) ics({ id: d.id, text: `${d.kind === 'hosting' ? 'Hosting: ' : 'Dawat: '}${d.title}${d.place ? ' @ ' + d.place : ''}`, due: `${d.date}T${d.time}` }); });
+  $('dwList').querySelectorAll('[data-dwb]').forEach(b => b.onclick = () => { const d = find(b.dataset.dwb); if(d){ D.todos.push({ id: rid(), text: `Get ${d.bring} for ${d.title}`, cat:'Shopping', due: d.time ? `${d.date}T${d.time}` : '', done:false, ts: Date.now() }); touch(); toast('Added to your to-do list'); } });
+  $('dwList').querySelectorAll('[data-dwg]').forEach(b => b.onclick = () => ingredientsSheet(find(b.dataset.dwg)));
+}
+function dawatForm(d){
+  const isNew = !d || !d.id; d = { kind:'hosting', title:'', date:'', time:'19:00', place:'', people:'', menu:[], bring:'', rsvp:'', notes:'', ...(d || {}) };
+  const host = d.kind === 'hosting';
+  sheet(isNew ? (host ? 'Hosting a dawat' : 'Invited to a dawat') : 'Edit dawat', `<form id="dwForm" style="display:grid;gap:12px">
+    <div class="chips" id="dwKind"><button type="button" class="chip ${host ? 'on' : ''}" data-k="hosting">I'm hosting</button><button type="button" class="chip ${host ? '' : 'on'}" data-k="invited">I'm invited</button></div>
+    <label>Title<input class="fin" id="dwTitle" value="${esc(d.title)}" placeholder="${host ? 'Eid dinner at home' : 'Dinner at Khala’s'}"></label>
+    <div class="grid2" style="margin:0"><label>Date<input class="fin" id="dwDate" type="date" value="${esc(d.date)}"></label><label>Time<input class="fin" id="dwTime" type="time" value="${esc(d.time)}"></label></div>
+    <label>Place<input class="fin" id="dwPlace" value="${esc(d.place)}" placeholder="Address or “Home”"></label>
+    <label><span class="dwH">Guests</span><span class="dwI">Host</span><input class="fin" id="dwPeople" value="${esc(d.people)}" placeholder="Names"></label>
+    <label class="dwH">Menu (one dish per line)<textarea class="fin" id="dwMenu" rows="4" style="padding:10px 12px">${esc((d.menu || []).join('\n'))}</textarea></label>
+    <label class="dwI">What to bring<input class="fin" id="dwBring" value="${esc(d.bring)}" placeholder="Dessert, gift, flowers…"></label>
+    <div class="dwI"><div style="font-size:14px;font-weight:600;margin-bottom:6px">RSVP</div><div class="chips" id="dwRsvp">${['Going','Maybe','Not going'].map(r => `<button type="button" class="chip ${d.rsvp === r ? 'on' : ''}" data-r="${r}">${r}</button>`).join('')}</div></div>
+    <label>Notes<input class="fin" id="dwNotes" value="${esc(d.notes)}" placeholder="Dress code, occasion, kids coming…"></label>
+    <button class="btn yel">${isNew ? 'Add to calendar' : 'Save'}</button>
+    ${isNew ? '' : '<button type="button" class="btn ghost" id="dwDel">Delete</button>'}
+  </form>`);
+  let kind = d.kind, rsvp = d.rsvp;
+  const showKind = () => { $('dwForm').querySelectorAll('.dwH').forEach(e => e.hidden = kind !== 'hosting'); $('dwForm').querySelectorAll('.dwI').forEach(e => e.hidden = kind === 'hosting'); };
+  showKind();
+  $('dwKind').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; $('dwKind').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); showKind(); });
+  $('dwRsvp').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rsvp = rsvp === b.dataset.r ? '' : b.dataset.r; $('dwRsvp').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.r === rsvp)); });
+  $('dwForm').onsubmit = e => {
+    e.preventDefault();
+    const title = $('dwTitle').value.trim(), date = $('dwDate').value;
+    if(!title){ $('dwTitle').focus(); toast('Add a title'); return; }
+    if(!date){ $('dwDate').focus(); toast('Pick a date'); return; }
+    const rec = { ...d, kind, title, date, time: $('dwTime').value, place: $('dwPlace').value.trim(), people: $('dwPeople').value.trim(),
+      menu: $('dwMenu').value.split('\n').map(x => x.trim()).filter(Boolean), bring: $('dwBring').value.trim(), rsvp, notes: $('dwNotes').value.trim() };
+    if(isNew){ rec.id = rid(); rec.ts = Date.now(); D.dawats.push(rec); } else { Object.assign(D.dawats.find(x => x.id === d.id) || {}, rec); }
+    const dt = new Date(date + 'T12:00'); calView = new Date(dt.getFullYear(), dt.getMonth(), 1); calSel = date;
+    touch(); closeSheet(); go('dawat'); toast(isNew ? 'Dawat added' : 'Saved');
+  };
+  const del = $('dwDel'); if(del) del.onclick = () => {
+    if(del.dataset.armed !== '1'){ del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; return; }
+    backup('deleting a dawat'); D.dawats = D.dawats.filter(x => x.id !== d.id); touch(); closeSheet(); toast('Dawat deleted');
+  };
+}
+function ingredientsSheet(d){
+  if(!d) return;
+  sheet('Menu → grocery list', `<div class="answer" style="margin-top:0"><b>${esc(d.title)}</b><br>${d.menu.map(esc).join(', ')}</div>
+    <div style="display:grid;gap:10px;margin-top:12px">
+      <button class="btn ghost" id="ingDish">Add the dishes as items (free)</button>
+      <button class="btn yel" id="ingAI">List ingredients with AI (about 1–2 credits)</button>
+    </div>
+    <p class="sync">The AI option works out ingredients for each dish and adds anything not already on your list.</p>`);
+  $('ingDish').onclick = () => { addGrocery(d.menu.map(x => ({ name: x, cat: 'Other' }))); closeSheet(); };
+  $('ingAI').onclick = async () => {
+    $('shBody').innerHTML = spinner('Working out ingredients…');
+    try{
+      const r = await ai(`A home cook is hosting a South Asian / Pakistani-style dawat (dinner party) with this menu: ${d.menu.join('; ')}.${d.people ? ` Guests: ${d.people}.` : ''}
+List the grocery ingredients to buy for all dishes combined (merge duplicates; skip water and salt). Keep names short ("Chicken thighs", "Basmati rice", "Plain yogurt").
+Each item's aisle must be one of: ${AISLES.join(', ')}.
+Return ONLY JSON: {"items":[{"name":"","qty":"","cat":""}]}`, [], 'quick');
+      const items = Array.isArray(r && r.items) ? r.items : [];
+      addGrocery(items); closeSheet(); go('grocery');
+    }catch(e){ $('shBody').innerHTML = `<div class="answer">${esc(errText(e))}</div>`; }
+  };
+}
+
+// ---------- home ----------
+function renderToday(){
+  const open = D.todos.filter(t => !t.done);
+  const late = open.filter(t => t.due && new Date(t.due) < new Date());
+  const today = open.filter(t => t.due && new Date(t.due).toDateString() === new Date().toDateString() && new Date(t.due) >= new Date());
+  const need = D.grocery.filter(g => !g.done).length;
+  const rows = [];
+  if(late.length) rows.push(['todo', late.length, `overdue: ${late.slice(0, 2).map(t => t.text).join(', ')}${late.length > 2 ? '…' : ''}`, 'warn']);
+  if(today.length) rows.push(['todo', today.length, `due today: ${today.slice(0, 2).map(t => t.text).join(', ')}${today.length > 2 ? '…' : ''}`, '']);
+  const soon = D.dawats.filter(d => d.date >= todayStr() && d.date <= dayStr(7)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if(soon.length) rows.push(['dawat', soon.length, `dawat${soon.length > 1 ? 's' : ''} this week: ${soon.slice(0, 2).map(d => `${d.title} (${fmtDay(d.date)})`).join(', ')}`, '']);
+  const bd = $('bD'); bd.hidden = !soon.length; bd.textContent = soon.length;
+  rows.push(['grocery', need, need ? 'items on your grocery list' : 'grocery list is empty', '']);
+  rows.push(['saved', D.saved.length, 'items saved for later', '']);
+  $('todayBox').innerHTML = rows.map(([v, n, t, c]) => `<button class="tcard ${c}" data-go="${v}"><b>${n}</b><span>${esc(t)}</span><span style="flex:none;color:var(--mute)">›</span></button>`).join('');
+  $('todayBox').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  const bg = $('bG'); bg.hidden = !need; bg.textContent = need;
+  const bt = $('bT'); bt.hidden = !(late.length + today.length); bt.textContent = late.length + today.length;
+}
+// ---------- order for someone ----------
+function orderForm(pre = {}){
+  const k = appKey(pre.app || 'ubereats');
+  const dueVal = pre.due ? String(pre.due).slice(0, 16) : '';
+  sheet('Order for someone', `<form id="ofForm" style="display:grid;gap:12px">
+    <label>For who<input class="fin" id="ofWho" value="${esc(pre.who || '')}" placeholder="Mom, Hana, a friend…"></label>
+    <label>What to order<input class="fin" id="ofWhat" value="${esc(pre.what || '')}" placeholder="Biryani, birthday cake, flowers…"></label>
+    <div><div style="font-size:14px;font-weight:600;margin-bottom:6px">App</div><div class="chips" id="ofApp">${Object.entries(APPS).map(([key, A]) => `<button type="button" class="chip ${key === k ? 'on' : ''}" data-app="${key}">${A.name}</button>`).join('')}</div></div>
+    <label>Remind me at<input class="fin" id="ofDue" type="datetime-local" value="${esc(dueVal)}"></label>
+    <label>Note (address, occasion…)<input class="fin" id="ofNote" value="${esc(pre.note || '')}" placeholder="Optional"></label>
+    <button class="btn yel">Save order reminder</button>
+    <p class="sync" style="margin:0">You'll get buttons that open the app. Tap ⏰ after saving to add a phone alert.</p></form>`);
+  let app = k;
+  $('ofApp').querySelectorAll('[data-app]').forEach(b => b.onclick = () => { app = b.dataset.app; $('ofApp').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); });
+  $('ofForm').onsubmit = e => { e.preventDefault();
+    const what = $('ofWhat').value.trim(); if(!what){ $('ofWhat').focus(); return; }
+    const t = addOrder({ who: $('ofWho').value.trim(), what, app, due: $('ofDue').value, note: $('ofNote').value.trim() });
+    orderSaved(t);
+  };
+}
+function orderSaved(t){
+  const [lab] = fmtDue(t.due);
+  sheet('Order reminder saved', `<div class="answer" style="margin-top:0"><b>${esc(t.text)}</b>${lab ? `<br><span class="sync">${esc(lab)}</span>` : ''}</div>
+    <div class="stores" style="margin-top:12px">${appBtns(t.order)}</div>
+    ${t.due ? `<button class="btn yel" style="width:100%;margin-top:14px" id="osCal">⏰ Add phone alert</button>` : ''}
+    <button class="btn ghost" style="width:100%;margin-top:10px" id="osDone">Done</button>`);
+  const c = $('osCal'); if(c) c.onclick = () => ics(t);
+  $('osDone').onclick = () => { closeSheet(); go('todo'); };
+}
+$('orderFor').onclick = () => orderForm();
+
+const TRY = ['Nutella', 'Add milk, eggs and bananas', 'Order biryani for Mom on Swiggy Sunday 7pm', 'Dawat at Khala’s Saturday 7pm', 'Remind me to call the pharmacy tomorrow 10am', 'What do I need to order?', 'Find me a kids water bottle online'];
+$('tryChips').innerHTML = TRY.map(t => `<button class="chip">${esc(t)}</button>`).join('');
+$('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').value = b.textContent; ask(); });
+function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
+
+// ---------- version, history and backups ----------
+const APP_VERSION = '2.5.0';
+const CHANGELOG = [
+  ['2.5.0', 'Nov 29, 2026', ['Export and import your data (for moving to the new free host)', 'Optional app passcode to keep it private']],
+  ['2.4.0', 'Nov 29, 2026', ['My stores: Walmart, Target, Costco, H-E-B, Amazon, eBay with websites', 'Add any store by name; the AI finds it and you confirm', 'Pick which stores to compare (plus optional other stores)']],
+  ['2.3.0', 'Nov 29, 2026', ['Compare hides stores that don\'t carry the item', 'Item cards circle the stores where it was found, with prices']],
+  ['2.2.0', 'Nov 29, 2026', ['Order buttons open the store\'s app when installed (website otherwise)', 'Product name is copied when you tap Order, ready to paste in the app search']],
+  ['2.1.0', 'Nov 29, 2026', ['Faster price compare (Google Shopping Light)', 'Fun "hunting for the best price" animation; browse stores while you wait', 'Results drop in cheapest first', 'Gemini: retries and backup models when Google is busy']],
+  ['2.0.0', 'Nov 29, 2026', ['AI now runs on free Google Gemini (no Netlify AI credits)', 'Price compare uses free Google Shopping data when a SerpApi key is added', 'Settings → AI → Test to check the AI is working']],
+  ['1.9.1', 'Nov 28, 2026', ['Dawats list always shows all upcoming dawats; tapping a day jumps to it']],
+  ['1.9.0', 'Nov 28, 2026', ['Dawats calendar: hosting or invited, guests, menu, what to bring, RSVP', 'Phone alerts and directions for dawats', 'Menu → grocery list (dishes free, or ingredients with AI)']],
+  ['1.8.0', 'Nov 27, 2026', ['Shop from: pick the store yourself when saving, with optional price and product link', '🏪 button on grocery items to choose a store', 'Order list groups items by store']],
+  ['1.7.1', 'Nov 27, 2026', ['Price compare paused to save Netlify credits (store choices you already made are kept)']],
+  ['1.7.0', 'Nov 27, 2026', ['Compare prices across stores, cheapest first', 'Choose which store to order each saved or grocery item from', 'More stores: Sam\'s Club, Kroger, H-E-B, Whole Foods, Aldi, CVS, Walgreens, Best Buy, Home Depot, Lowe\'s, eBay', 'Order list shows your chosen stores and a total']],
+  ['1.6.2', 'Nov 27, 2026', ['Fixed: typed searches failed with an AI 404 error']],
+  ['1.6.1', 'Nov 27, 2026', ['Fixed: home-screen icon showed "M" instead of the logo']],
+  ['1.6.0', 'Nov 27, 2026', ['Helper bubble logo and home-screen icon', 'Settings: clear history, automatic backups, version info']],
+  ['1.5.0', 'Nov 27, 2026', ['Closer photo reading: brand, model, size, colour', 'Search options: exact match, other brands, budget, alternative', '"Identify again" for photos that failed']],
+  ['1.4.0', 'Nov 27, 2026', ['Order for someone with Uber Eats, Swiggy or DoorDash', 'Order reminders with app buttons and phone alerts']],
+  ['1.3.0', 'Nov 27, 2026', ['Renamed to My Assistant', 'Saved for later, grocery list, to-dos with categories', 'Shop online by name or picture; smart search box']],
+  ['1.2.0', 'Nov 27, 2026', ['Moved to its own site with live camera scanning and voice']],
+  ['1.1.0', 'Nov 27, 2026', ['More accurate highlight boxes (grid + zoom-in check)']],
+  ['1.0.0', 'Nov 27, 2026', ['QuickFind: type or photo an item and find it on the shelf']]
+];
+$('verLine').textContent = `My Assistant v${APP_VERSION}`;
+const backups = { get(){ return ls.get('qf-backups', []); }, set(v){ ls.set('qf-backups', v); } };
+function backup(reason){
+  const b = backups.get();
+  b.unshift({ id: rid(), at: Date.now(), reason, data: { saved: D.saved, grocery: D.grocery, todos: D.todos, dawats: D.dawats } });
+  backups.set(b.slice(0, 5));
+}
+const CLEARS = [
+  ['doneTodos', 'Completed to-dos', () => D.todos.filter(t => t.done).length, () => { D.todos = D.todos.filter(t => !t.done); }],
+  ['doneGroc', 'Checked grocery items', () => D.grocery.filter(g => g.done).length, () => { D.grocery = D.grocery.filter(g => !g.done); }],
+  ['todos', 'All to-dos and order reminders', () => D.todos.length, () => { D.todos = []; }],
+  ['grocery', 'Whole grocery list', () => D.grocery.length, () => { D.grocery = []; }],
+  ['saved', 'All saved items', () => D.saved.length, () => { D.saved = []; }],
+  ['pastDawats', 'Past dawats', () => D.dawats.filter(d => d.date < todayStr()).length, () => { D.dawats = D.dawats.filter(d => d.date >= todayStr()); }],
+  ['all', 'Everything', () => D.todos.length + D.grocery.length + D.saved.length + D.dawats.length, () => { D.todos = []; D.grocery = []; D.saved = []; D.dawats = []; }]
+];
+function openSettings(){
+  const bk = backups.get();
+  sheet('Settings', `
+    <div class="label" style="margin-top:0">Clear history</div>
+    ${CLEARS.map(([k, label, count]) => `<div class="item"><div class="txt">${esc(label)}<small>${count()} item${count() === 1 ? '' : 's'}</small></div>
+      <button class="btn ${k === 'all' ? 'dark' : 'ghost'} sm" data-clear="${k}" ${count() ? '' : 'disabled'}>Clear</button></div>`).join('')}
+    <p class="sync">A backup is saved before anything is cleared.</p>
+    <div class="label">Backups</div>
+    ${bk.length ? bk.map(b => `<div class="item"><div class="txt">${esc(new Date(b.at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }))}<small>Before: ${esc(b.reason)} · ${b.data.saved.length + b.data.grocery.length + b.data.todos.length + (b.data.dawats || []).length} items</small></div>
+      <button class="btn ghost sm" data-restore="${esc(b.id)}">Restore</button></div>`).join('') : '<div class="empty-note" style="padding:12px">No backups yet.</div>'}
+    <div class="label">Stores</div>
+    <div class="item"><div class="txt">My stores<small>${esc(D.stores.map(x => x.name).join(', '))}</small></div><button class="btn ghost sm" id="openStores">Edit</button></div>
+    <div class="label">Move or back up your data</div>
+    <div class="item"><div class="txt">Export<small>Copies all your lists as text</small></div><button class="btn ghost sm" id="expBtn">Export</button></div>
+    <div class="item"><div class="txt">Import<small>Paste an export to load it here</small></div><button class="btn ghost sm" id="impBtn">Import</button></div>
+    <div class="label">AI</div>
+    <div class="item"><div class="txt">Free Google Gemini<small id="aiTestOut">Tap Test to check it's working</small></div><button class="btn ghost sm" id="aiTest">Test</button></div>
+    <div class="label">Version</div>
+    <div class="item"><div class="txt"><b>My Assistant v${APP_VERSION}</b><small>Updated ${esc(CHANGELOG[0][1])}</small></div></div>
+    <details class="opts" open><summary>What's new</summary>${CHANGELOG.map(([v, d, notes]) => `
+      <div class="opt"><div><b>v${esc(v)}</b> <span class="sync">${esc(d)}</span><small>${notes.map(esc).join('<br>')}</small></div></div>`).join('')}</details>`);
+  $('shBody').querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
+    if(b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap to confirm'; b.classList.add('yel'); setTimeout(() => { if(b.isConnected){ b.dataset.armed = ''; b.textContent = 'Clear'; b.classList.remove('yel'); } }, 3000); return; }
+    const c = CLEARS.find(x => x[0] === b.dataset.clear); backup(c[1].toLowerCase()); c[3](); touch(); toast(`Cleared: ${c[1]}`); openSettings();
+  });
+  $('shBody').querySelectorAll('[data-restore]').forEach(b => b.onclick = () => {
+    if(b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap to confirm'; b.classList.add('yel'); setTimeout(() => { if(b.isConnected){ b.dataset.armed = ''; b.textContent = 'Restore'; b.classList.remove('yel'); } }, 3000); return; }
+    const k = backups.get().find(x => x.id === b.dataset.restore); if(!k) return;
+    backup('restoring a backup');
+    D.saved = k.data.saved; D.grocery = k.data.grocery; D.todos = k.data.todos; D.dawats = k.data.dawats || D.dawats; touch(); toast('Backup restored'); openSettings();
+  });
+}
+$('setBtn').onclick = openSettings;
+document.addEventListener('click', e => { if(e.target.closest('#openStores')) openStores(); });
+document.addEventListener('click', e => {
+  if(e.target.closest('#expBtn')){
+    const txt = 'MYASSISTANT1:' + JSON.stringify({ ...D, exportedAt: Date.now() });
+    sheet('Export', `<p class="sync" style="margin-top:0">Your data is copied. In the new app, open Settings → Import and paste it.</p><textarea class="fin" rows="6" style="padding:10px" readonly id="expTxt">${esc(txt)}</textarea><button class="btn yel" style="width:100%;margin-top:10px" id="expCopy">Copy again</button>`);
+    const copy = () => navigator.clipboard.writeText(txt).then(() => toast('Copied'), () => { $('expTxt').select(); toast('Select all and copy'); });
+    copy(); $('expCopy').onclick = copy;
+  }
+  if(e.target.closest('#impBtn')){
+    sheet('Import', `<p class="sync" style="margin-top:0">Paste the text from Export. This replaces what\u2019s here (a backup is saved first).</p><textarea class="fin" rows="6" style="padding:10px" id="impTxt" placeholder="MYASSISTANT1:{…}"></textarea><button class="btn yel" style="width:100%;margin-top:10px" id="impGo">Import</button>`);
+    $('impGo').onclick = () => {
+      try{
+        const raw = $('impTxt').value.trim().replace(/^MYASSISTANT1:/, '');
+        const d = JSON.parse(raw); if(!d || typeof d !== 'object' || !Array.isArray(d.grocery)) throw 0;
+        backup('importing data');
+        D = { saved: [], grocery: [], todos: [], dawats: [], ...d, updatedAt: Date.now() }; ensureStores(); touch(); closeSheet(); toast('Imported');
+      }catch(err){ toast('That doesn\u2019t look like a My Assistant export'); }
+    };
+  }
+});
+document.addEventListener('click', async e => {
+  if(!e.target.closest('#aiTest')) return;
+  const out = $('aiTestOut'); out.textContent = 'Testing…';
+  try{
+    const res = await apiFetch('/api/find', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ prompt: 'Reply with ONLY this JSON: {"ok":true}' }) });
+    const j = await res.json().catch(() => ({}));
+    out.textContent = res.ok && j.result && j.result.ok ? `Working ✓ (${j.model || 'Gemini'})` : `Not working: ${j.error || res.status}`;
+  }catch(err){ out.textContent = 'Not working: no connection'; }
+});
+render();
+
+// ---------- smart ask ----------
+$('askForm').onsubmit = e => { e.preventDefault(); ask(); };
+$('goStore').onclick = () => startStore($('q').value.trim(), pic);
+$('goOnline').onclick = () => shopOnline($('q').value.trim(), pic);
+async function ask(){
+  const t = $('q').value.trim();
+  if(!t){ if(pic) return shopOnline('', pic); $('q').focus(); return; }
+  if(/^(what|which).*(need|order|buy|get)\b|shopping list|order list/i.test(t)) return orderList();
+  const out = $('askOut'); out.innerHTML = spinner('Thinking…');
+  const prompt = `${nowCtx()}
+You are the router for a personal shopping and reminder app. The user said: "${t}"${pic ? ' (and attached a photo)' : ''}.
+Pick ONE action:
+- "store_find": they want to find a physical item on a shelf in a store they're in (often just a product name, e.g. "Nutella", "niece birthday card").
+- "shop_online": they want to find/buy something online (mentions online, Amazon, Walmart, order, buy, "find me").
+- "add_grocery": add food/household items to the grocery list.
+- "add_dawat": a dawat / dinner invitation / party they are hosting or invited to. Fill "dawat".
+- "order_for": order food or a gift for someone through a delivery app (Uber Eats, Swiggy, DoorDash), e.g. "order pizza for Sara on Uber Eats at 7". Fill "order".
+- "add_todo": a task or reminder.
+- "save_item": save an item to buy later / wishlist.
+- "order_list": asking what they need to order or buy.
+- "compare": compare prices for an item across stores ("cheapest", "compare", "best price"). Put the item in query.
+- "answer": anything else — reply briefly.
+Return ONLY JSON: {"action":"","query":"item words for store_find/shop_online/save_item","items":[{"name":"","qty":"","cat":"one of ${AISLES.join('|')}"}],"todos":[{"text":"","cat":"one of ${CATS.join('|')}","due":"YYYY-MM-DDTHH:MM or empty"}],"dawat":{"kind":"hosting|invited","title":"","date":"YYYY-MM-DD","time":"HH:MM or empty","place":"","people":"","menu":["dish"],"bring":""},"order":{"who":"","what":"","app":"ubereats|swiggy|doordash (default ubereats; India or Swiggy mentioned → swiggy)","due":"YYYY-MM-DDTHH:MM or empty","note":""},"reply":"short text for answer"}`;
+  try{
+    const r = await ai(prompt, [], 'quick'); out.innerHTML = '';
+    const q = (r.query || t).trim();
+    switch(r.action){
+      case 'shop_online': return shopOnline(q, pic);
+      case 'add_grocery': addGrocery(r.items && r.items.length ? r.items : [{ name: q }]); $('q').value = ''; return;
+      case 'add_dawat': { $('q').value = ''; const dw = r.dawat || {}; return dawatForm({ ...dw, menu: Array.isArray(dw.menu) ? dw.menu : [] }); }
+      case 'order_for': { const o = r.order || {}; $('q').value = '';
+        if(!o.what) return orderForm(o);
+        return orderSaved(addOrder(o)); }
+      case 'add_todo': (r.todos && r.todos.length ? r.todos : [{ text: t, cat: 'Other', due: '' }]).forEach(x => D.todos.push({ id: rid(), text: String(x.text || t), cat: CATS.includes(x.cat) ? x.cat : 'Other', due: x.due || '', done: false, ts: Date.now() }));
+        touch(); toast('Added to your to-do list'); $('q').value = ''; return;
+      case 'save_item': { const tmp = { id: rid(), name: q, query: q, ts: Date.now() }; D.saved.unshift(tmp); touch(); toast('Saved for later'); $('q').value = '';
+        identify(q).then(x => { Object.assign(tmp, x); touch(); }).catch(() => {}); return; }
+      case 'order_list': return orderList();
+      case 'compare': $('q').value = ''; return COMPARE_ON ? compare(q) : shopOnline(q, pic);
+      case 'answer': out.innerHTML = `<div class="answer">${esc(r.reply || '')}</div>`; return;
+      default: return startStore(q, pic);
+    }
+  }catch(e){ out.innerHTML = ''; startStore(t, pic); }
+}
+
+// ---------- in-store camera finder ----------
+const C = { q:'', ref:null, stream:null, busy:false, live:false };
+async function startStore(q, p){
+  if(!q && !p){ $('q').focus(); $('q').placeholder = 'Type an item first'; return; }
+  C.q = q; C.ref = p ? p.blob : null;
+  $('qLabel').textContent = q || 'the item in your picture';
+  $('cam').classList.add('show'); clearBoxes();
+  $('shot').hidden = true; $('cempty').hidden = false;
+  try{
+    C.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 } } });
+    const v = $('video'); v.srcObject = C.stream; await v.play(); v.hidden = false; $('cempty').hidden = true; C.live = true;
+    $('scan').hidden = false; $('scan').textContent = 'Scan shelf'; $('snapLbl').textContent = 'Use photo'; $('snapLbl').className = 'btn ghost';
+    setMsg('Point at the shelf and tap <b>Scan shelf</b>.');
+  }catch(err){
+    C.live = false; $('scan').hidden = true; $('snapLbl').textContent = 'Take aisle photo'; $('snapLbl').className = 'btn yel';
+    setMsg('Tap <b>Take aisle photo</b> — your camera opens.');
+  }
+}
+function stopCam(){ if(C.stream){ C.stream.getTracks().forEach(t => t.stop()); C.stream = null; } $('video').hidden = true; }
+$('back').onclick = () => { stopCam(); $('cam').classList.remove('show'); };
+$('scan').onclick = async () => {
+  if(C.busy) return;
+  if(!$('shot').hidden && C.live){ $('shot').hidden = true; $('video').hidden = false; clearBoxes(); $('scan').textContent = 'Scan shelf'; setMsg('Point at the shelf and tap <b>Scan shelf</b>.'); return; }
+  const v = $('video'); show(await toJpeg(v, v.videoWidth, v.videoHeight));
+};
+$('snap').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  const img = await loadImg(f); show(await toJpeg(img, img.naturalWidth, img.naturalHeight));
+};
+function show(j){ const s = $('shot'); s.src = URL.createObjectURL(j.blob); s.hidden = false; $('video').hidden = true; $('cempty').hidden = true; clearBoxes(); find(j); }
+function setMsg(h, miss){ $('msg').innerHTML = h; $('msg').classList.toggle('miss', !!miss); }
+function clearBoxes(){ document.querySelectorAll('.box').forEach(b => b.remove()); }
+async function gridShot(bmp, sx, sy, sw, sh){
+  const k = Math.min(2.5, 1280 / Math.max(sw, sh)); const c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k); const g = c.getContext('2d');
+  g.drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  g.lineWidth = 1; g.strokeStyle = 'rgba(255,0,200,.6)'; g.font = 'bold 15px sans-serif'; g.textBaseline = 'top';
+  for(let p = 10; p < 100; p += 10){
+    const x = c.width * p / 100, y = c.height * p / 100;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke();
+    [[String(p), x + 2, 2], [String(p), 2, y + 2], [String(p), x + 2, c.height - 19]].forEach(([t, tx, ty]) => {
+      const w = g.measureText(t).width + 6; g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(tx, ty, w, 17); g.fillStyle = '#fff'; g.fillText(t, tx + 3, ty + 1); });
+  }
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .88));
+}
+const BOXRULE = `The photo has a magenta grid with labels every 10%: numbers along the top and bottom are x (0 = left edge, 100 = right edge), numbers down the left side are y (0 = top edge, 100 = bottom edge). Use the grid lines to read positions precisely. Give each box as [left, top, right, bottom] in these 0–100 units, with one decimal, tight around the item itself. Check: the item's centre must sit inside your box when you compare with the nearest grid labels.`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function pctBox(b){ let [x1, y1, x2, y2] = (b || []).map(Number); if([x1, y1, x2, y2].some(v => !isFinite(v))) return null;
+  if(x2 < x1) [x1, x2] = [x2, x1]; if(y2 < y1) [y1, y2] = [y2, y1]; return [clamp(x1, 0, 100), clamp(y1, 0, 100), clamp(x2, 0, 100), clamp(y2, 0, 100)]; }
+async function find(j){
+  C.busy = true; $('frame').classList.add('scanning'); setMsg('Scanning the shelf…');
+  const what = C.ref ? (C.q ? `the product in the FIRST image (the user also says: "${C.q}")` : 'the product shown in the FIRST image') : `"${C.q}"`;
+  const intro = C.ref ? 'The FIRST image is a photo of the product they want. The SECOND image is the scene to search.' : 'The image is a photo of a store shelf, aisle or room.';
+  const prompt = `You help a shopper find an item on a store shelf.
+${intro}
+Find ${what}. Read labels, logos, packaging and shelf tags. Think about what the shopper means: "niece greeting card" means birthday/occasion cards whose front says niece; a brand name means that brand's product; a category like "footwear" means any shoe, slipper or sandal.
+${BOXRULE}
+Return ONLY JSON:
+{"found":true|false,
+ "matches":[{"label":"short name as printed or seen","box":[left,top,right,bottom]}],
+ "where":"one short sentence locating the best match in plain words, e.g. 'Second shelf from the top, left of the red boxes.'",
+ "next":"if not found: one short sentence on where to point the camera or which section of this kind of store usually has it; else empty"}
+Give at most 4 matches, best first. If nothing matches, found=false and matches=[].`;
+  try{
+    const bmp = await createImageBitmap(j.blob);
+    const g1 = await gridShot(bmp, 0, 0, bmp.width, bmp.height);
+    const r = await ai(prompt, C.ref ? [C.ref, g1] : [g1]);
+    const m = (r && Array.isArray(r.matches) ? r.matches : []).map(x => ({ label: x.label, box: pctBox(x.box) })).filter(x => x.box);
+    if(r && r.found && m.length){
+      setMsg('Found something — zooming in…');
+      const [x1, y1, x2, y2] = m[0].box, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+      const cw = clamp(Math.max((x2 - x1) * 2.5, 35), 0, 100), ch = clamp(Math.max((y2 - y1) * 2.5, 35), 0, 100);
+      const L = clamp(cx - cw / 2, 0, 100 - cw), T = clamp(cy - ch / 2, 0, 100 - ch);
+      const g2 = await gridShot(bmp, L / 100 * bmp.width, T / 100 * bmp.height, cw / 100 * bmp.width, ch / 100 * bmp.height);
+      const p2 = `This is a zoomed-in part of a photo. ${C.ref ? 'The FIRST image is the product wanted; the SECOND is the zoomed photo. ' : ''}Find "${m[0].label || C.q}" (the shopper asked for ${what}).
+${BOXRULE}
+Return ONLY JSON: {"found":true|false,"box":[left,top,right,bottom]}. If several, box the clearest one.`;
+      try{
+        const r2 = await ai(p2, C.ref ? [C.ref, g2] : [g2]);
+        const b = r2 && r2.found ? pctBox(r2.box) : null;
+        if(b) m[0].box = [L + b[0] * cw / 100, T + b[1] * ch / 100, L + b[2] * cw / 100, T + b[3] * ch / 100];
+      }catch(e){}
+    }
+    draw({ ...r, matches: m });
+  }catch(e){ setMsg(e && e.code === 'rate_limited' ? 'Too many scans just now — wait a few seconds.' : 'Could not read that photo. Try again a little closer.', true); }
+  finally{ C.busy = false; $('frame').classList.remove('scanning'); if(C.live) $('scan').textContent = 'Scan again'; }
+}
+function draw(r){
+  const m = r.matches || [];
+  if(!r.found || !m.length){
+    setMsg(`<b>Not in view.</b> ${esc(r.next || 'Step back or pan along the aisle, then scan again.')}`, true);
+    try{ navigator.vibrate && navigator.vibrate(60) }catch(e){}
+    return;
+  }
+  const f = $('frame');
+  m.slice(0, 4).forEach((x, i) => {
+    const [x1, y1, x2, y2] = x.box.map(v => v / 100), pad = .012;
+    const L = Math.max(0, x1 - pad), T = Math.max(0, y1 - pad), W = Math.min(1 - L, (x2 - x1) + pad * 2), H = Math.min(1 - T, (y2 - y1) + pad * 2);
+    const b = document.createElement('div'); b.className = 'box' + (i > 0 ? ' alt' : '') + (T < .08 ? ' low' : '');
+    b.style.cssText = `left:${L * 100}%;top:${T * 100}%;width:${W * 100}%;height:${H * 100}%`;
+    const s = document.createElement('span'); s.textContent = x.label || 'Match'; b.appendChild(s); f.appendChild(b);
+  });
+  setMsg(`<b>Found it!</b> ${esc(r.where || '')}` + (m.length > 1 ? ` <span style="color:#a5a49e">(+${m.length - 1} other option${m.length > 2 ? 's' : ''})</span>` : ''));
+  try{ navigator.vibrate && navigator.vibrate([40, 40, 40]) }catch(e){}
+}
+}
+</script>
+</body>
+</html>
