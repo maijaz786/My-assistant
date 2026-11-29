@@ -145,6 +145,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
 .tog{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;flex:none}
 .tog input{width:20px;height:20px;accent-color:#141414}
 .cmpchips .chip{min-height:36px;font-size:13px}
+.notthis{margin-top:4px;display:grid;gap:6px}.notthis span{font-size:13px;color:var(--mute);font-weight:600}.notthis .chip{min-height:36px;font-size:13px}
 .store.ue{background:#06c167;color:#fff;border-color:#06c167}
 .store.sw{background:#fc8019;color:#fff;border-color:#fc8019}
 .store.dd{background:#eb1700;color:#fff;border-color:#eb1700}
@@ -559,16 +560,37 @@ $('refX').onclick = () => { pic = null; $('ref').classList.remove('show'); };
 
 // ---------- identify a product (photo or name) ----------
 async function identify(name, p){
-  const prompt = `Identify the product ${p ? 'in the photo' : `"${name}"`}${p && name ? ` (the user says: "${name}")` : ''} so the user can buy it online.
-${p ? 'Study the photo closely: read every word on the label or packaging, logos, model numbers, sizes and counts; note colour, material, shape and pattern.' : ''}
+  const prompt = `Identify the product ${p ? 'in the photo' : `"${name}"`}${p && name ? ` (the user says: "${name}". If that names an object in the photo, identify THAT object)` : ''} so the user can buy it online.
+${p ? `Pick the MAIN subject: the largest, most central, in-focus object the photo was taken of. Do NOT pick small items in the background or on the floor (packs, cans, bottles, litter) just because they have readable labels, unless they are clearly the subject.
+Then study that object closely: read any words on it, logos, model numbers, sizes; note colour, material, shape, style and use (e.g. a tall metal bowl on a stand next to cigarette butts is a standing outdoor ashtray).` : ''}
 Return ONLY JSON:
 {"name":"specific product name","brand":"brand or empty","model":"model/variant/flavour or empty","size":"size, capacity or count or empty","color":"main colour(s) or empty",
  "desc":"one short sentence","category":"one or two words","price":"typical US price range like $8–12, or empty if unsure",
  "query":"the most precise search words for this exact product (brand + product + model/variant + size + colour as relevant)",
- "options":[{"label":"Exact match","query":"..."},{"label":"Same look, other brands","query":"generic description with colour/material/style, no brand"},{"label":"Budget pick","query":"..."},{"label":"Popular alternative","query":"..."}]}
+ "options":[{"label":"Exact match","query":"..."},{"label":"Same look, other brands","query":"generic description with colour/material/style, no brand"},{"label":"Budget pick","query":"..."},{"label":"Popular alternative","query":"..."}]${p ? `,
+ "others":["up to 4 OTHER distinct objects visible in the photo, as short buyable product names, e.g. \"Standing outdoor ashtray\", \"Wicker storage ottoman\""]` : ''}}
 Give 3–4 options; each query must be specific enough to find good matches on Amazon or Walmart.`;
   return ai(prompt, p ? [p.blob] : [], p ? undefined : 'quick');
 }
+// "Not this?" chips: other objects the AI saw in the photo
+const othersHtml = it => Array.isArray(it.others) && it.others.length ? `<div class="notthis"><span>Not this? Pick the right one:</span><div class="chips">${it.others.slice(0, 4).map((o, i) => `<button class="chip" data-other="${esc(it.id)}|${i}">${esc(o)}</button>`).join('')}</div></div>` : '';
+async function switchItem(it, name, onDone){
+  toast(`Looking up “${name}”…`);
+  try{
+    const r = await identify(name);
+    const keep = { id: it.id, thumb: it.thumb, ts: it.ts, buy: null, found: null };
+    Object.keys(it).forEach(k => delete it[k]); Object.assign(it, r, keep, { others: [] });
+    onDone && onDone();
+  }catch(e){ toast(errText(e)); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-other]'); if(!b) return;
+  const [id, i] = b.dataset.other.split('|');
+  const it = D.saved.find(x => x.id === id) || (lastOnlineItem && lastOnlineItem.id === id ? lastOnlineItem : null); if(!it) return;
+  const name = it.others[+i];
+  if(it === lastOnlineItem && !D.saved.includes(it)) return shopOnlineItem(it, name);
+  switchItem(it, name, touch);
+});
 function foundBtns(it){
   const q = it.query || it.name;
   const f = it.found && Array.isArray(it.found.stores) ? it.found.stores : null;
@@ -594,18 +616,30 @@ function productCard(it, opts = {}){
       <h3>${esc(it.name)}</h3>
       <div class="meta">${esc([it.brand, it.model, it.size, it.color, it.category].filter(Boolean).join(' · '))}${it.price ? ` · <span class="price">${esc(it.price)}</span>` : ''}</div>
       ${it.desc ? `<div style="font-size:14px">${esc(it.desc)}</div>` : ''}
+      ${othersHtml(it)}
       ${it.buy ? `<div class="stores">${buyBtn(it)}</div>` : ''}
       ${foundBtns(it)}
       ${optionRows(it)}
       ${opts.actions || ''}
     </div></article>`;
 }
+let lastOnlineItem = null;
+async function shopOnlineItem(it, name){
+  $('shBody').innerHTML = spinner(`Looking up “${name}”…`);
+  try{ const r = await identify(name); const keep = { id: it.id, thumb: it.thumb, ts: it.ts }; Object.keys(it).forEach(k => delete it[k]); Object.assign(it, r, keep, { others: [] }); renderOnline(it); }
+  catch(e){ $('shBody').innerHTML = `<div class="answer">${esc(errText(e))}</div>`; }
+}
 async function shopOnline(name, p){
   if(!name && !p){ $('q').focus(); return; }
   sheet('Find it online', spinner(p ? 'Looking at your picture…' : 'Looking it up…'));
   try{
     const r = await identify(name, p);
-    const it = { id: rid(), ...r, thumb: p ? p.thumb : '', ts: Date.now() };
+    const it = { id: rid(), ...r, thumb: p ? p.thumb : '', ts: Date.now() }; lastOnlineItem = it;
+    renderOnline(it);
+  }catch(e){ $('shBody').innerHTML = `<div class="answer">${esc(errText(e))}</div>`; }
+}
+function renderOnline(it){
+  {
     const alts = '';
     $('shBody').innerHTML = `<div class="cards" style="margin-top:0">${productCard(it, { actions: `${COMPARE_ON ? '<button class="btn dark sm" id="cmpIt" style="width:100%;margin-top:6px">Compare prices at all stores</button>' : ''}<div class="acts"><button class="btn yel sm" id="svIt">Save for later</button><button class="btn ghost sm" id="grIt">Add to grocery</button></div>` })}</div>
       ${alts ? `<div class="label">Similar</div>${alts}` : ''}
@@ -613,7 +647,7 @@ async function shopOnline(name, p){
     if($('cmpIt')) $('cmpIt').onclick = () => compare(it.query || it.name, null, it);
     $('svIt').onclick = () => shopFrom(null, it.query || it.name, buy => { D.saved.unshift({ ...it, buy }); touch(); toast(buy ? `Saved · shop at ${buy.store}` : 'Saved for later'); }, 'Save for later: which store?');
     $('grIt').onclick = () => shopFrom(null, it.query || it.name, buy => addGrocery([{ name: it.name, cat: guessAisle(it.category), buy }], it.thumb), 'Add to grocery: which store?');
-  }catch(e){ $('shBody').innerHTML = `<div class="answer">${esc(errText(e))}</div>`; }
+  }
 }
 
 // ---------- price compare ----------
@@ -1099,8 +1133,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.5.1';
+const APP_VERSION = '2.6.0';
 const CHANGELOG = [
+  ['2.6.0', 'Nov 29, 2026', ['Photos: picks the main object instead of small background items', '"Not this?" chips to switch to another item in the photo']],
   ['2.5.1', 'Nov 29, 2026', ['Smarter handling when Google\'s free AI is busy: faster fallback and an automatic retry']],
   ['2.5.0', 'Nov 29, 2026', ['Export and import your data (for moving to the new free host)', 'Optional app passcode to keep it private']],
   ['2.4.0', 'Nov 29, 2026', ['My stores: Walmart, Target, Costco, H-E-B, Amazon, eBay with websites', 'Add any store by name; the AI finds it and you confirm', 'Pick which stores to compare (plus optional other stores)']],
