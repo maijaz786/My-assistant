@@ -146,6 +146,10 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
 .tog input{width:20px;height:20px;accent-color:#141414}
 .cmpchips .chip{min-height:36px;font-size:13px}
 .notthis{margin-top:4px;display:grid;gap:6px}.notthis span{font-size:13px;color:var(--mute);font-weight:600}.notthis .chip{min-height:36px;font-size:13px}
+.cmphead{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.cmphead img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
+.cmphead small{display:block;color:var(--mute);font-size:13px}
+.bestline{border:2px solid var(--hl);margin-top:0}.bestline small{display:block;color:var(--mute);font-size:13px}
 .store.ue{background:#06c167;color:#fff;border-color:#06c167}
 .store.sw{background:#fc8019;color:#fff;border-color:#fc8019}
 .store.dd{background:#eb1700;color:#fff;border-color:#eb1700}
@@ -566,11 +570,13 @@ Then study that object closely: read any words on it, logos, model numbers, size
 Return ONLY JSON:
 {"name":"specific product name","brand":"brand or empty","model":"model/variant/flavour or empty","size":"size, capacity or count or empty","color":"main colour(s) or empty",
  "desc":"one short sentence","category":"one or two words","price":"typical US price range like $8–12, or empty if unsure",
+ "short":"1–2 word everyday name of the item type, e.g. \"water\", \"ashtray\", \"lamp\"",
+ "generic":"brand-free search words for this TYPE of item with only the key size/style, e.g. \"bottled water 16.9 oz\", \"standing outdoor ashtray\"",
  "query":"the most precise search words for this exact product (brand + product + model/variant + size + colour as relevant)",
  "options":[{"label":"Exact match","query":"..."},{"label":"Same look, other brands","query":"generic description with colour/material/style, no brand"},{"label":"Budget pick","query":"..."},{"label":"Popular alternative","query":"..."}]${p ? `,
  "others":["up to 4 OTHER distinct objects visible in the photo, as short buyable product names, e.g. \"Standing outdoor ashtray\", \"Wicker storage ottoman\""]` : ''}}
 Give 3–4 options; each query must be specific enough to find good matches on Amazon or Walmart.`;
-  return ai(prompt, p ? [p.blob] : [], p ? undefined : 'quick');
+  return ai(prompt, p ? [p.blob] : [], 'quick'); // fast model first for photos too
 }
 // "Not this?" chips: other objects the AI saw in the photo
 const othersHtml = it => Array.isArray(it.others) && it.others.length ? `<div class="notthis"><span>Not this? Pick the right one:</span><div class="chips">${it.others.slice(0, 4).map((o, i) => `<button class="chip" data-other="${esc(it.id)}|${i}">${esc(o)}</button>`).join('')}</div></div>` : '';
@@ -635,6 +641,7 @@ async function shopOnline(name, p){
   try{
     const r = await identify(name, p);
     const it = { id: rid(), ...r, thumb: p ? p.thumb : '', ts: Date.now() }; lastOnlineItem = it;
+    if(COMPARE_ON && !name) return compare(it.generic || it.query || it.name, null, it);
     renderOnline(it);
   }catch(e){ $('shBody').innerHTML = `<div class="answer">${esc(errText(e))}</div>`; }
 }
@@ -669,8 +676,13 @@ async function compare(query, target, base){
     $('cmpEdit').onclick = () => openStores(() => compare(query, target, base));
   };
   const LOAD = sel().length ? sel() : myStores();
-  const LINES = ['Your assistant is hunting for the best price…', ...LOAD.slice(0, 6).map((st, i) => [`Checking ${st.name} shelves…`, `Peeking at ${st.name}…`, `Asking ${st.name} nicely…`, `Sizing up ${st.name}…`, `Haggling with ${st.name}…`, `Scanning ${st.name}…`][i % 6]), 'Lining up the deals…'];
-  sheet('Compare prices', `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>
+  const short = (base && base.short) || cleanTitle(query).split(' ').slice(0, 2).join(' ');
+  // what to search for: brand-free (default for photos) or the exact brand
+  const variants = base ? [...new Set([base.generic, base.query].filter(Boolean))] : [];
+  const variantsHtml = () => variants.length > 1 ? `<div class="label" style="margin-top:4px">Search for</div><div class="chips cmpchips">${variants.map((v, i) => `<button type="button" class="chip ${v === query ? 'on' : ''}" data-qv="${i}">${i === 0 && v === base.generic ? 'Any brand: ' : 'Only: '}${esc(v)}</button>`).join('')}</div>` : '';
+  const wireVariants = () => document.querySelectorAll('[data-qv]').forEach(b => b.onclick = () => { const v = variants[+b.dataset.qv]; if(v !== query) compare(v, target, base); });
+  const LINES = [`Your assistant is looking for ${short}…`, 'Hunting for the best price…', ...LOAD.slice(0, 6).map((st, i) => [`Checking ${st.name} shelves…`, `Peeking at ${st.name}…`, `Asking ${st.name} nicely…`, `Sizing up ${st.name}…`, `Haggling with ${st.name}…`, `Scanning ${st.name}…`][i % 6]), 'Lining up the deals…'];
+  sheet('Compare prices', `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}${variantsHtml()}
     <div class="hunt">
       <div class="hunt-pic" aria-hidden="true">
         <svg viewBox="0 0 96 96" class="hunt-bot"><rect width="96" height="96" rx="22" fill="#ffe14d"/><path d="M24 30a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H44l-12 10v-10a8 8 0 0 1-8-8z" fill="#141414"/><circle cx="39" cy="40" r="4.5" fill="#ffe14d"/><circle cx="57" cy="40" r="4.5" fill="#ffe14d"/><path d="M39 50c5 5 13 5 18 0" fill="none" stroke="#ffe14d" stroke-width="4" stroke-linecap="round"/></svg>
@@ -682,6 +694,7 @@ async function compare(query, target, base){
     </div>
     <div class="label">Browse while you wait</div>
     ${LOAD.map((st, i) => `<div class="offer ghostrow" data-ls="${i}"><div class="orow"><b>${esc(st.name)}</b><span class="shim"></span></div><div class="stores" style="margin-top:6px"><a class="store" data-sk="${esc(st.key || st.id)}" href="${esc(storeSearch(st, query))}" target="_blank" rel="noopener" data-copy="${esc(cleanTitle(query))}">Search ${esc(st.name)}</a></div></div>`).join('')}`);
+  wireVariants();
   let li = 0;
   const huntTimer = setInterval(() => {
     li = (li + 1) % LINES.length; const el = $('huntLine'); if(!el){ clearInterval(huntTimer); return; }
@@ -696,7 +709,14 @@ async function compare(query, target, base){
   clearInterval(huntTimer);
   // cheapest offer per store
   const by = {};
-  (res.offers || []).forEach(o => {
+  // keep only results that actually match what was searched
+  const STOP = new Set(['the','and','with','for','pack','count','size','oz','fl','ml','inch','in','of','set','new','ct','pk','lb','lbs','each']);
+  const toks = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !/^\d/.test(w)).map(w => w.replace(/(es|s)$/, ''));
+  const want = toks(query), need = Math.max(1, Math.ceil(want.length * 0.5));
+  const key = toks(base && base.short);            // the item type ("water") must be in the title
+  const relevant = (res.offers || []).filter(o => { const tt = toks(o.title).join(' '); return key.every(w => tt.includes(w)) && want.filter(w => tt.includes(w)).length >= need; });
+  const offers = relevant.length ? relevant : (res.offers || []);
+  offers.forEach(o => {
     const ms = findMyStore(o.store), k = ms ? 'my:' + ms.id : (storeKey(o.store) || normName(o.store));
     const name = ms ? ms.name : (storeKey(o.store) && LINKS[storeKey(o.store)] ? LINKS[storeKey(o.store)]('')[0] : String(o.store));
     const cur = by[k];
@@ -717,7 +737,9 @@ async function compare(query, target, base){
     const actions = i => target
       ? `<button class="btn yel sm" data-pick="${i}">Choose</button>`
       : `<button class="btn yel sm" data-grc="${i}">+ Grocery</button><button class="btn ghost sm" data-sav="${i}">Save</button>`;
-    $('shBody').innerHTML = `<div class="answer" style="margin-top:0"><b>${esc(query)}</b>${best ? `<br>Cheapest: <b>${esc(best.name)} ${money(best.price)}</b>` : ''}</div>
+    $('shBody').innerHTML = `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}
+      ${best ? `<div class="answer bestline">Best deal: <b>${esc(best.name)} ${money(best.price)}</b>${best.title ? `<small>${esc(best.title)}</small>` : ''}</div>` : ''}
+      ${variantsHtml()}
       ${chipsHtml()}
       ${err ? `<p class="sync">${esc(err)}</p>` : ''}
       ${!rows.length && !err ? `<div class="empty-note">No prices at the stores you picked. ${all.length ? `Tap “Other stores” to see ${all.length} other result${all.length > 1 ? 's' : ''}.` : 'Try a shorter name.'}</div>` : ''}
@@ -728,7 +750,7 @@ async function compare(query, target, base){
       </div>`).join('')}
       ${notFound.length ? `<div class="nf">Not found at ${notFound.map(st => `<a href="${esc(storeSearch(st, query))}" target="_blank" rel="noopener" data-copy="${esc(cleanTitle(query))}">${esc(st.name)}</a>`).join(', ')}<span> (tap to search anyway)</span></div>` : ''}
       ${src ? `<p class="sync">${esc(src)}</p>` : ''}`;
-    wireChips(draw);
+    wireChips(draw); wireVariants();
     const q = x => $('shBody').querySelectorAll(x);
     q('[data-pick]').forEach(b => b.onclick = () => {
       const r = rows[+b.dataset.pick]; const it = (target.list === 'grocery' ? D.grocery : D.saved).find(x => x.id === target.id); if(!it) return;
@@ -1133,8 +1155,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.7.0';
 const CHANGELOG = [
+  ['2.7.0', 'Nov 29, 2026', ['Photo → Shop online goes straight to prices, searching the item type (any brand) first', 'Switch to “only this brand” with one tap', 'Hides results that don\'t match the item', 'Faster photo reading; recent price searches remembered for 6 hours']],
   ['2.6.0', 'Nov 29, 2026', ['Photos: picks the main object instead of small background items', '"Not this?" chips to switch to another item in the photo']],
   ['2.5.1', 'Nov 29, 2026', ['Smarter handling when Google\'s free AI is busy: faster fallback and an automatic retry']],
   ['2.5.0', 'Nov 29, 2026', ['Export and import your data (for moving to the new free host)', 'Optional app passcode to keep it private']],

@@ -6,6 +6,9 @@ export async function onRequestPost({ request, env }) {
   let q = "";
   try { q = String((await request.json()).query || "").trim().slice(0, 200); } catch {}
   if (!q) return Response.json({ error: "Missing query." }, { status: 400 });
+  // recent searches are remembered for 6 hours (fast, and saves free SerpApi searches)
+  const cacheKey = "p:" + q.toLowerCase().replace(/\s+/g, " ");
+  if (env.DATA) { const hit = await env.DATA.get(cacheKey, "json"); if (hit) return Response.json({ ...hit, cached: true }); }
   const call = async (engine) => {
     const u = new URL("https://serpapi.com/search.json");
     u.search = new URLSearchParams({ engine, q, gl: "us", hl: "en", api_key: key }).toString();
@@ -24,7 +27,9 @@ export async function onRequestPost({ request, env }) {
       url: String(x.link || x.product_link || ""), thumb: x.thumbnail ? String(x.thumbnail) : undefined,
       note: x.delivery ? String(x.delivery) : undefined,
     })).filter((o) => o.store && o.url.startsWith("http"));
-    return Response.json({ source: "google", offers });
+    const out = { source: "google", offers };
+    if (env.DATA && offers.length) await env.DATA.put(cacheKey, JSON.stringify(out), { expirationTtl: 21600 }).catch(() => {});
+    return Response.json(out);
   } catch (err) {
     console.log("Price lookup failed:", String(err).slice(0, 300));
     return Response.json({ source: "none", offers: [], error: String(err).slice(0, 200) });
