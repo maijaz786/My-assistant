@@ -378,11 +378,13 @@ const touch = () => { D.updatedAt = Date.now(); persist(); };
 
 // ---------- AI ----------
 const blobToB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
-async function ai(prompt, images = [], tier){
+async function ai(prompt, images = [], tier, retried){
   const imgs = await Promise.all(images.map(blobToB64));
   const res = await apiFetch('/api/find', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ prompt, images: imgs, tier }) });
-  if(res.status === 429) throw { code:'rate_limited' };
   const d = await res.json().catch(() => ({}));
+  const busy = res.status === 429 || res.status === 503 || /busy|took too long|high demand|limit/i.test(String(d.error || ''));
+  if(!res.ok && busy && !retried){ toast('Google AI is busy, trying again…'); await new Promise(ok => setTimeout(ok, 2500)); return ai(prompt, images, tier, true); }
+  if(res.status === 429) throw { code:'rate_limited' };
   if(!res.ok) throw { code:'error', message: d.error };
   return d.result;
 }
@@ -502,7 +504,7 @@ const closeSheet = () => $('sheet').classList.remove('show');
 $('shX').onclick = closeSheet;
 $('sheet').onclick = e => { if(e.target.id === 'sheet') closeSheet(); };
 const spinner = t => `<div class="spin"><i></i>${esc(t)}</div>`;
-const errText = e => e && e.code === 'rate_limited' ? 'Too many requests — wait a few seconds.' : e && e.message ? `AI error: ${String(e.message).slice(0, 120)}` : 'Something went wrong. Check your connection and try again.';
+const errText = e => e && e.code === 'rate_limited' ? 'Too many requests — wait a few seconds.' : e && e.message ? `AI error: ${String(e.message).replace(/^AI error:\s*/i, '').slice(0, 120)}` : 'Something went wrong. Check your connection and try again.';
 
 function go(v){
   document.querySelectorAll('.view').forEach(x => x.hidden = x.id !== 'v-' + v);
@@ -1097,8 +1099,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.5.1';
 const CHANGELOG = [
+  ['2.5.1', 'Nov 29, 2026', ['Smarter handling when Google\'s free AI is busy: faster fallback and an automatic retry']],
   ['2.5.0', 'Nov 29, 2026', ['Export and import your data (for moving to the new free host)', 'Optional app passcode to keep it private']],
   ['2.4.0', 'Nov 29, 2026', ['My stores: Walmart, Target, Costco, H-E-B, Amazon, eBay with websites', 'Add any store by name; the AI finds it and you confirm', 'Pick which stores to compare (plus optional other stores)']],
   ['2.3.0', 'Nov 29, 2026', ['Compare hides stores that don\'t carry the item', 'Item cards circle the stores where it was found, with prices']],

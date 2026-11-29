@@ -27,8 +27,11 @@ export async function onRequestPost({ request, env: E }) {
     { text: prompt },
   ];
   // Try models in order; skip ones this key can't use.
-  const models = [env("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"]
-    .filter((m, i, a) => m && a.indexOf(m) === i);
+  // Text jobs start on the lighter (less busy) model; photo jobs on the stronger one. Busy/slow models are skipped quickly.
+  const order = (body.tier === "quick" || !images.length)
+    ? ["gemini-flash-lite-latest", "gemini-3.8-flash", "gemini-flash-latest"]
+    : ["gemini-3.8-flash", "gemini-flash-lite-latest", "gemini-flash-latest"];
+  const models = [env("GEMINI_MODEL"), ...order].filter((m, i, a) => m && a.indexOf(m) === i);
   const started = Date.now();
 
   let lastErr = "";
@@ -37,7 +40,7 @@ export async function onRequestPost({ request, env: E }) {
   const dead = new Set();
   for (const { model, think } of attempts) {
     if (dead.has(model)) continue;
-    if (Date.now() - started > 20_000) break; // stay inside the 30 s limit
+    if (Date.now() - started > 22_000) break; // stay inside the 30 s limit
     let r;
     try {
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -47,11 +50,12 @@ export async function onRequestPost({ request, env: E }) {
         contents: [{ role: "user", parts }],
         generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 2048, ...(think ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
       }),
-      signal: AbortSignal.timeout(Math.max(5_000, 24_000 - (Date.now() - started))),
+      signal: AbortSignal.timeout(Math.min(12_000, Math.max(4_000, 25_000 - (Date.now() - started)))),
     });
     } catch (e) {
       lastErr = `${model}: ${String(e).includes("TimeoutError") || String(e).includes("abort") ? "took too long" : String(e).slice(0, 120)}`;
       console.log("Gemini call failed:", lastErr);
+      dead.add(model);
       continue;
     }
     const j = await r.json().catch(() => ({}));
@@ -65,7 +69,7 @@ export async function onRequestPost({ request, env: E }) {
       if (r.status === 404) { dead.add(model); continue; } // model not available → next model
       if (r.status === 400) continue;                        // setting not supported → retry without it / next model
       if (r.status === 503 || r.status === 500) {            // busy → short pause, then next model
-        dead.add(model); await new Promise((ok) => setTimeout(ok, 600)); continue;
+        dead.add(model); continue;
       }
       return Response.json({ error: `AI error: ${lastErr}` }, { status: 502 });
     }
