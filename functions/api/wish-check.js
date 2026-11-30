@@ -23,11 +23,9 @@ export async function onRequestPost({ request, env }) {
       if (kind === "general" && !hits.some((o) => /amazon/i.test(o.store))) direct.push(amazonSearch(env, w.query));
       if (!hits.some((o) => /walmart/i.test(o.store))) direct.push(walmartSearch(env, w.query));
       for (const r of await Promise.allSettled(direct)) if (r.status === "fulfilled") hits = [...hits, ...pickExact(r.value, w.query)];
-      // no main store had it: use the usual retail price (asked once from Gemini) to drop fake bargains
-      if (hits.length && !hits.some((o) => primaryOf(o.store, kind))) {
-        if (!w.ref) w.ref = await usualPrice(env, w.query);
-        if (w.ref) hits = hits.filter((o) => o.price >= w.ref * 0.6);
-      }
+      // usual new retail price (asked from Gemini, refreshed weekly): anything far below it is a fake or used item
+      if (!w.ref || now - (w.refAt || 0) > 7 * 864e5) { const p = await usualPrice(env, w.query); if (p) { w.ref = p; w.refAt = now; } }
+      if (w.ref) hits = hits.filter((o) => o.price >= w.ref * 0.6);
       hits = rankExact(hits, kind);
       w.lastCheck = now; w.lastError = ""; checked++;
       if (hits.length) {

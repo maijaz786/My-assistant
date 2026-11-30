@@ -805,17 +805,20 @@ async function compare(query, target, base){
   // exact electronics etc.: Google Shopping often leaves Amazon out, so ask Amazon directly
   // exact searches: Google Shopping often leaves out Amazon and Walmart, so ask them directly (in parallel)
   const directNotes = []; let refPrice = 0;
-  if(isExact && !res.error){
+  // every search (typed or photo, Similar or Exact): make sure Walmart and Amazon are in, and know the usual price
+  const fitsQ = o => isExact ? isExactHit(o) : true;
+  if(!res.error){
     const need = [];
-    if(KIND === 'general' && !(res.offers || []).some(o => /amazon/i.test(o.store) && isExactHit(o))) need.push('amazon');
-    if(!(res.offers || []).some(o => /walmart/i.test(o.store) && isExactHit(o))) need.push('walmart');
+    if(KIND === 'general' && !(res.offers || []).some(o => /amazon/i.test(o.store) && fitsQ(o))) need.push('amazon');
+    if(!(res.offers || []).some(o => /walmart/i.test(o.store) && fitsQ(o))) need.push('walmart');
     if($('huntLine')) $('huntLine').textContent = need.length ? `Checking ${need.map(n => n[0].toUpperCase() + n.slice(1)).join(' and ')}…` : 'Double-checking prices…';
     // at the same time, ask the AI what this normally costs new, to catch fake bargains
-    const refP = ai(`What does a brand-new "${query}" normally cost at major US retailers (Walmart, Amazon, Best Buy, Target) right now, in US dollars? If you don't know this exact product, give your best estimate for it. Return ONLY JSON: {"price": number}`, [], 'quick').then(r => Number(r && r.price) || 0).catch(() => 0);
+    // usual-price check only for specific products (Exact, or a model number); generic items vary too much
+    const refP = !(isExact || /\d/.test(query)) ? Promise.resolve(0) : ai(`What does a brand-new "${query}" normally cost at major US retailers (Walmart, Amazon, Best Buy, Target) right now, in US dollars? If you don't know this exact product, give your best estimate for it. Return ONLY JSON: {"price": number}`, [], 'quick').then(r => Number(r && r.price) || 0).catch(() => 0);
     const got = await Promise.allSettled(need.map(st => apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query, store: st }) }).then(r => r.json())));
     got.forEach((g, i) => {
       const v = g.status === 'fulfilled' ? g.value : null, nm = need[i][0].toUpperCase() + need[i].slice(1);
-      if(v && Array.isArray(v.offers) && v.offers.length){ res = { ...res, offers: [...(res.offers || []), ...v.offers] }; if(!v.offers.some(isExactHit)) directNotes.push(`${nm}: no exact match`); }
+      if(v && Array.isArray(v.offers) && v.offers.length){ res = { ...res, offers: [...(res.offers || []), ...v.offers] }; if(isExact && !v.offers.some(isExactHit)) directNotes.push(`${nm}: no exact match`); }
       else directNotes.push(`${nm}: ${v && v.error ? 'check failed (' + String(v.error).slice(0, 60) + ')' : 'nothing found'}`);
     });
     refPrice = await refP;
@@ -833,9 +836,11 @@ async function compare(query, target, base){
   const offers = relevant.length || isExact ? relevant : (res.offers || []);
   const noExact = isExact && !relevant.length && (res.offers || []).length;
   // drop too-good-to-be-true sellers: well below what the main stores charge (likely fakes or scams)
-  { const mp = offers.filter(o => MAIN_RE.test(o.store) && o.price != null).map(o => o.price);
-    if(!mp.length && refPrice > 0) mp.push(refPrice * 0.85);   // no main store had it: use the usual retail price instead
-    if(mp.length){ const floor = Math.min(...mp) * 0.7; for(let i = offers.length - 1; i >= 0; i--) if(!MAIN_RE.test(offers[i].store) && offers[i].price != null && offers[i].price < floor) offers.splice(i, 1); } }
+  // (anything under 60% of the usual new price, any store; plus small sellers far under the main stores)
+  { const isMain = o => MAIN_RE.test(o.store) && !/3rd-party/i.test(o.store);
+    if(refPrice > 0) for(let i = offers.length - 1; i >= 0; i--) if(offers[i].price != null && offers[i].price < refPrice * 0.6) offers.splice(i, 1);
+    const mp = offers.filter(o => isMain(o) && o.price != null).map(o => o.price);
+    if(mp.length){ const floor = Math.min(...mp) * 0.7; for(let i = offers.length - 1; i >= 0; i--) if(!isMain(offers[i]) && offers[i].price != null && offers[i].price < floor) offers.splice(i, 1); } }
   // drop marked-up resellers (way above the typical price) in exact mode
   if(isExact && offers.length >= 3){ const ps = offers.map(o => o.price).filter(p => p != null).sort((a, b) => a - b), med = ps[Math.floor(ps.length / 2)]; for(let i = offers.length - 1; i >= 0; i--) if(offers[i].price > med * 1.5) offers.splice(i, 1); }
   offers.forEach(o => {
@@ -867,8 +872,8 @@ async function compare(query, target, base){
     if(fallback) rows = all.slice(0, 8);
     const notFound = (res.source === 'google' ? sel().filter(st => !all.some(r => r.mine === st.id)) : sel());
     // main stores for this kind of item come first; a small seller only leads if 10%+ cheaper
-    { const main = rows.filter(r => MAIN_RE.test(r.name)), rest = rows.filter(r => !MAIN_RE.test(r.name));
-      if(main.length) rows = rest.length && rest[0].price < main[0].price * 0.9 ? [rest[0], ...main, ...rest.slice(1)] : [...main, ...rest]; }
+    { const main = rows.filter(r => MAIN_RE.test(r.name) && !/3rd-party/i.test(r.name)), rest = rows.filter(r => !main.includes(r));
+      if(main.length) rows = [...main, ...rest]; }
     const best = rows[0];
     const actions = i => target
       ? `<button class="btn yel sm" data-pick="${i}">Choose</button>`
@@ -1415,8 +1420,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); D.wish = D.wish || []; renderToday(); renderSaved(); renderWish(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.13.4';
+const APP_VERSION = '2.13.5';
 const CHANGELOG = [
+  ['2.13.5', 'Nov 30, 2026', ['Main stores always shown first (Walmart, Target, Amazon, Costco)', 'Walmart & Amazon checked on every search, not just Exact', 'Prices far below the usual new price hidden; Walmart marketplace sellers labelled 3rd-party']],
   ['2.13.4', 'Nov 29, 2026', ['Fake-bargain filter works even when Walmart/Amazon aren’t found (uses the usual retail price)', 'Shows what happened with the Walmart/Amazon checks']],
   ['2.13.3', 'Nov 29, 2026', ['Exact searches check Walmart and Amazon directly', 'Too-good-to-be-true sellers hidden (e.g. $20 AirPods)']],
   ['2.13.2', 'Nov 29, 2026', ['Main stores first: Walmart, Target, Amazon, Costco (groceries: Walmart, H-E-B, Target, Costco)', 'Exact searches also check Amazon directly', 'Marked-up resellers hidden']],
