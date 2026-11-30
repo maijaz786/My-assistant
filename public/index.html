@@ -167,6 +167,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
 @keyframes ping{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.9)}}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.radar .ring,.radar .sweep,.radar img,.tile.done{animation:none}}
+.fixit{display:grid;gap:4px;margin:2px 0 8px}.fixit span{font-size:13px;color:var(--mute);font-weight:600}
 .store.ue{background:#06c167;color:#fff;border-color:#06c167}
 .store.sw{background:#fc8019;color:#fff;border-color:#fc8019}
 .store.dd{background:#eb1700;color:#fff;border-color:#eb1700}
@@ -583,17 +584,18 @@ $('refX').onclick = () => { pic = null; $('ref').classList.remove('show'); };
 async function identify(name, p){
   const prompt = `Identify the product ${p ? 'in the photo' : `"${name}"`}${p && name ? ` (the user says: "${name}". If that names an object in the photo, identify THAT object)` : ''} so the user can buy it online.
 ${p ? `Pick the MAIN subject: the largest, most central, in-focus object the photo was taken of. Do NOT pick small items in the background or on the floor (packs, cans, bottles, litter) just because they have readable labels, unless they are clearly the subject.
-Then study that object closely: read any words on it, logos, model numbers, sizes; note colour, material, shape, style and use (e.g. a tall metal bowl on a stand next to cigarette butts is a standing outdoor ashtray).` : ''}
+Then study that object closely: read any words on it, logos, model numbers, sizes; note colour, material, shape, style and use (e.g. a tall metal bowl on a stand next to cigarette butts is a standing outdoor ashtray).
+Work out what the object DOES from its parts (a flat round pad on a stand with a cable = wireless charging stand; extra small pads = 3-in-1 charger). Do NOT name a famous product (Nespresso, Apple, Dyson…) unless you can read its name or are very sure; similar shape is not enough. If unsure, describe the type generically and put your other guesses in "others".` : ''}
 Return ONLY JSON:
 {"name":"specific product name","brand":"brand or empty","model":"model/variant/flavour or empty","size":"size, capacity or count or empty","color":"main colour(s) or empty",
  "desc":"one short sentence","category":"one or two words","price":"typical US price range like $8–12, or empty if unsure",
  "short":"1–2 word everyday name of the item type, e.g. \"water\", \"ashtray\", \"lamp\"",
- "generic":"brand-free search words for this TYPE of item with only the key size/style, e.g. \"bottled water 16.9 oz\", \"standing outdoor ashtray\"",
+ "generic":"brand-free, colour-free search words for this TYPE of item (what it is / does), e.g. \"bottled water 16.9 oz\", \"standing outdoor ashtray\", \"3 in 1 wireless charging stand\"",
  "query":"the most precise search words for this exact product (brand + product + model/variant + size + colour as relevant)",
  "options":[{"label":"Exact match","query":"..."},{"label":"Same look, other brands","query":"generic description with colour/material/style, no brand"},{"label":"Budget pick","query":"..."},{"label":"Popular alternative","query":"..."}]${p ? `,
  "others":["up to 4 OTHER distinct objects visible in the photo, as short buyable product names, e.g. \"Standing outdoor ashtray\", \"Wicker storage ottoman\""]` : ''}}
 Give 3–4 options; each query must be specific enough to find good matches on Amazon or Walmart.`;
-  return ai(prompt, p ? [p.blob] : [], 'quick'); // fast model first for photos too
+  return ai(prompt, p ? [p.blob] : [], p ? undefined : 'quick'); // photos: stronger model first (time-limited), fast model as backup
 }
 // "Not this?" chips: other objects the AI saw in the photo
 const othersHtml = it => Array.isArray(it.others) && it.others.length ? `<div class="notthis"><span>Not this? Pick the right one:</span><div class="chips">${it.others.slice(0, 4).map((o, i) => `<button class="chip" data-other="${esc(it.id)}|${i}">${esc(o)}</button>`).join('')}</div></div>` : '';
@@ -707,10 +709,16 @@ async function compare(query, target, base){
   const short = (base && base.short) || cleanTitle(query).split(' ').slice(0, 2).join(' ');
   // what to search for: brand-free (default for photos) or the exact brand
   const variants = base ? [...new Set([base.generic, base.query].filter(Boolean))] : [];
+  const fixHtml = () => base && base.thumb ? `<div class="fixit">${Array.isArray(base.others) && base.others.length ? `<span>Not this? Pick or type what it is:</span><div class="chips cmpchips">${base.others.slice(0, 4).map((o, i) => `<button type="button" class="chip" data-fix="${i}">${esc(o)}</button>`).join('')}</div>` : `<span>Not right? Type what it is:</span>`}<form class="addrow" id="fixForm" style="margin:6px 0 0"><input id="fixIn" placeholder="e.g. 3 in 1 charger" enterkeyhint="search"><button class="btn yel sm">Search</button></form></div>` : '';
+  const refix = name => { name = String(name || '').trim(); if(!name) return; compare(name, target, { ...base, name, generic: name, query: name, short: name.split(' ').slice(-2).join(' '), others: (base.others || []).filter(o => o !== name), found: null }); };
+  const wireFix = () => {
+    document.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => refix(base.others[+b.dataset.fix]));
+    const f = $('fixForm'); if(f) f.onsubmit = e => { e.preventDefault(); refix($('fixIn').value); };
+  };
   const variantsHtml = () => variants.length > 1 ? `<div class="label" style="margin-top:4px">Search for</div><div class="chips cmpchips">${variants.map((v, i) => `<button type="button" class="chip ${v === query ? 'on' : ''}" data-qv="${i}">${i === 0 && v === base.generic ? (base.thumb ? 'Any brand: ' : 'Search: ') : (base.thumb ? 'Only: ' : 'Just: ')}${esc(v)}</button>`).join('')}</div>` : '';
-  const wireVariants = () => document.querySelectorAll('[data-qv]').forEach(b => b.onclick = () => { const v = variants[+b.dataset.qv]; if(v !== query) compare(v, target, base); });
+  const wireVariants = () => { document.querySelectorAll('[data-qv]').forEach(b => b.onclick = () => { const v = variants[+b.dataset.qv]; if(v !== query) compare(v, target, base); }); wireFix(); };
   const LINES = [`Your assistant is looking for ${short}…`, 'Hunting for the best price…', ...LOAD.slice(0, 6).map((st, i) => [`Checking ${st.name} shelves…`, `Peeking at ${st.name}…`, `Asking ${st.name} nicely…`, `Sizing up ${st.name}…`, `Haggling with ${st.name}…`, `Scanning ${st.name}…`][i % 6]), 'Lining up the deals…'];
-  sheet('Compare prices', `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}${variantsHtml()}
+  sheet('Compare prices', `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}${fixHtml()}${variantsHtml()}
     <div class="radar-wrap">
       <div class="radar" aria-hidden="true">
         <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span><span class="sweep"></span>
@@ -783,6 +791,7 @@ async function compare(query, target, base){
       ? `<button class="btn yel sm" data-pick="${i}">Choose</button>`
       : `<button class="btn yel sm" data-grc="${i}">+ Grocery</button><button class="btn ghost sm" data-sav="${i}">Save</button>`;
     $('shBody').innerHTML = `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}
+      ${fixHtml()}
       ${best ? `<div class="answer bestline">Best deal: <b>${esc(best.name)} ${money(best.price)}</b>${best.title ? `<small>${esc(best.title)}</small>` : ''}</div>` : ''}
       ${variantsHtml()}
       ${chipsHtml()}
@@ -1218,8 +1227,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 const CHANGELOG = [
+  ['2.11.0', 'Nov 29, 2026', ['Better photo reading: works out what an item does, no guessing famous brands', '“Not this?” chips and a type-it box right on the price screen', 'Default search is brand- and colour-free']],
   ['2.10.0', 'Nov 29, 2026', ['Short names like “Water” become real shopping searches (“bottled water 24 pack”)', 'Automatic deeper search when your stores don\'t show up', 'Shows the cheapest other stores instead of an empty screen']],
   ['2.9.0', 'Nov 29, 2026', ['Shelf finder shows the highlight right away, then double-checks it in the background', 'Stricter matching: look-alikes (cups, other brands) are rejected', 'Faster AI fallbacks and smaller photo uploads']],
   ['2.8.0', 'Nov 29, 2026', ['New search screen: radar with your photo and a live store board that flips to prices', '“Also found at” shows prices at stores you switched off']],
