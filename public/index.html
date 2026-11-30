@@ -172,6 +172,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
 .seg button{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;min-height:58px}
 .seg button b{font:800 15px Archivo,sans-serif}.seg button small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.seg button.on small{color:inherit;opacity:.8}
+.newer{background:color-mix(in srgb,var(--hl) 12%,transparent);border-radius:14px;padding:4px 10px 6px;margin:8px 0}
 .store.ue{background:#06c167;color:#fff;border-color:#06c167}
 .store.sw{background:#fc8019;color:#fff;border-color:#fc8019}
 .store.dd{background:#eb1700;color:#fff;border-color:#eb1700}
@@ -786,6 +787,15 @@ async function compare(query, target, base){
   const err = res.error === 'rate' ? 'Too many price checks, wait a minute.' : res.error ? 'Live prices are not available right now, so only store searches are shown.' : '';
   const buyOf = r => ({ store: r.name, price: r.price, url: storeUrl(r.name, r.url, cleanTitle(r.title || query)), title: r.title || query });
   const draw = () => {
+    // newer / latest versions the sellers mention (from the same search results)
+    const yr = new Date().getFullYear();
+    const NEW_RE = new RegExp(`newest|new model|all[- ]new|latest|\\((${yr - 1}|${yr}|${yr + 1})( release| model)?\\)|\\b(${yr}|${yr + 1}) (release|model)\\b|next[- ]gen`, 'i');
+    const nameToks = toks((base && base.name) || query).slice(0, 3);
+    const seenT = new Set();
+    const newer = (res.offers || []).filter(o => o.price != null && NEW_RE.test(o.title || '') && nameToks.some(w => toks(o.title).join(' ').includes(w)))
+      .sort((a, b) => a.price - b.price)
+      .filter(o => { const k = cleanTitle(o.title).toLowerCase().slice(0, 40); if(seenT.has(k)) return false; seenT.add(k); return true; })
+      .slice(0, 3);
     let rows = all.filter(r => r.mine ? D.cmpSel.includes(r.mine) : D.cmpOthers);
     const fallback = !rows.length && all.length > 0;
     if(fallback) rows = all.slice(0, 8);
@@ -807,10 +817,12 @@ async function compare(query, target, base){
         <small>${esc([r.title, r.note].filter(Boolean).join(' · '))}</small>
         <div class="stores" style="margin-top:6px">${orderLink(r.name, r.url, r.title || query, 'Order', 'ggl')}${actions(i)}</div>
       </div>`).join('')}
+      ${newer.length ? `<div class="newer"><div class="label" style="margin:6px 0">✨ Newer versions spotted</div>${newer.map((o, i) => `<div class="item"><div class="txt">${esc(cleanTitle(o.title))}<small>${money(o.price)} · ${esc((findMyStore(o.store) || {}).name || o.store)}</small></div><button class="btn ghost sm" data-newer="${i}">Compare</button></div>`).join('')}</div>` : ''}
       ${(() => { const off = all.filter(r => r.mine && !D.cmpSel.includes(r.mine)); return off.length ? `<div class="nf alsoat">Also found at ${off.map(r => `<button type="button" class="linkbtn" data-incl="${esc(r.mine)}">${esc(r.name)} ${money(r.price)}</button>`).join(', ')} <span>(tap to include)</span></div>` : ''; })()}
       ${notFound.length ? `<div class="nf">Not found at ${notFound.map(st => `<a href="${esc(storeSearch(st, query))}" target="_blank" rel="noopener" data-copy="${esc(cleanTitle(query))}">${esc(st.name)}</a>`).join(', ')}<span> (tap to search anyway)</span></div>` : ''}
       ${src ? `<p class="sync">${esc(src)}</p>` : ''}`;
     wireChips(draw); wireVariants();
+    $('shBody').querySelectorAll('[data-newer]').forEach(b => b.onclick = () => { const o = newer[+b.dataset.newer]; const t = cleanTitle(o.title); compare(t, target, { ...(base || {}), name: t, query: t, generic: (base && base.generic) || t, found: null }); });
     $('shBody').querySelectorAll('[data-incl]').forEach(b => b.onclick = () => { if(!D.cmpSel.includes(b.dataset.incl)) D.cmpSel.push(b.dataset.incl); touch(); draw(); });
     const q = x => $('shBody').querySelectorAll(x);
     q('[data-pick]').forEach(b => b.onclick = () => {
@@ -1231,8 +1243,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.11.1';
+const APP_VERSION = '2.12.0';
 const CHANGELOG = [
+  ['2.12.0', 'Nov 29, 2026', ['“Newer versions spotted”: shows newest/all-new models found in the search, with Compare']],
   ['2.11.1', 'Nov 29, 2026', ['Big “Similar” and “Exact” buttons at the top of price results']],
   ['2.11.0', 'Nov 29, 2026', ['Better photo reading: works out what an item does, no guessing famous brands', '“Not this?” chips and a type-it box right on the price screen', 'Default search is brand- and colour-free']],
   ['2.10.0', 'Nov 29, 2026', ['Short names like “Water” become real shopping searches (“bottled water 24 pack”)', 'Automatic deeper search when your stores don\'t show up', 'Shows the cheapest other stores instead of an empty screen']],
