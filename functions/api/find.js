@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env: E }) {
         contents: [{ role: "user", parts }],
         generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 2048, ...(think ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
       }),
-      signal: AbortSignal.timeout(Math.min(12_000, Math.max(4_000, 25_000 - (Date.now() - started)))),
+      signal: AbortSignal.timeout(Math.min(8_000, Math.max(4_000, 25_000 - (Date.now() - started)))),
     });
     } catch (e) {
       lastErr = `${model}: ${String(e).includes("TimeoutError") || String(e).includes("abort") ? "took too long" : String(e).slice(0, 120)}`;

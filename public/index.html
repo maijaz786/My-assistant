@@ -421,7 +421,7 @@ function toJpeg(src, w, h, max = 1280, q = .85){
 }
 async function fileToImgs(file){
   const img = await loadImg(file);
-  const big = await toJpeg(img, img.naturalWidth, img.naturalHeight);
+  const big = await toJpeg(img, img.naturalWidth, img.naturalHeight, 1024, .82);
   const th = await toJpeg(img, img.naturalWidth, img.naturalHeight, 360, .7);
   return { blob: big.blob, thumb: th.url, src: img.src };
 }
@@ -1195,8 +1195,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.9.0';
 const CHANGELOG = [
+  ['2.9.0', 'Nov 29, 2026', ['Shelf finder shows the highlight right away, then double-checks it in the background', 'Stricter matching: look-alikes (cups, other brands) are rejected', 'Faster AI fallbacks and smaller photo uploads']],
   ['2.8.0', 'Nov 29, 2026', ['New search screen: radar with your photo and a live store board that flips to prices', '“Also found at” shows prices at stores you switched off']],
   ['2.7.0', 'Nov 29, 2026', ['Photo → Shop online goes straight to prices, searching the item type (any brand) first', 'Switch to “only this brand” with one tap', 'Hides results that don\'t match the item', 'Faster photo reading; recent price searches remembered for 6 hours']],
   ['2.6.0', 'Nov 29, 2026', ['Photos: picks the main object instead of small background items', '"Not this?" chips to switch to another item in the photo']],
@@ -1402,7 +1403,8 @@ async function find(j){
   const intro = C.ref ? 'The FIRST image is a photo of the product they want. The SECOND image is the scene to search.' : 'The image is a photo of a store shelf, aisle or room.';
   const prompt = `You help a shopper find an item on a store shelf.
 ${intro}
-Find ${what}. Read labels, logos, packaging and shelf tags. Think about what the shopper means: "niece greeting card" means birthday/occasion cards whose front says niece; a brand name means that brand's product; a category like "footwear" means any shoe, slipper or sandal.
+Find ${what}. Read labels, logos, packaging and shelf tags.
+Be strict: only mark found=true for objects that really ARE the requested item. Things that merely look similar (a cup or tumbler when asked for a Coke, a different brand when a brand is named) do NOT count; leave them out. A brand nickname counts as the brand ("coke" = Coca-Cola products). Think about what the shopper means: "niece greeting card" means birthday/occasion cards whose front says niece; a brand name means that brand's product; a category like "footwear" means any shoe, slipper or sandal.
 ${BOXRULE}
 Return ONLY JSON:
 {"found":true|false,
@@ -1413,24 +1415,33 @@ Give at most 4 matches, best first. If nothing matches, found=false and matches=
   try{
     const bmp = await createImageBitmap(j.blob);
     const g1 = await gridShot(bmp, 0, 0, bmp.width, bmp.height);
-    const r = await ai(prompt, C.ref ? [C.ref, g1] : [g1]);
+    // pass 1: fast model, show the result right away
+    const r = await ai(prompt, C.ref ? [C.ref, g1] : [g1], 'quick');
     const m = (r && Array.isArray(r.matches) ? r.matches : []).map(x => ({ label: x.label, box: pctBox(x.box) })).filter(x => x.box);
+    draw({ ...r, matches: m });
     if(r && r.found && m.length){
-      setMsg('Found something — zooming in…');
+      setMsg(`<b>Found it!</b> ${esc(r.where || '')} <span style="color:#a5a49e">Double-checking…</span>`);
+      // pass 2 (in the background): zoom in, confirm it's really the item and tighten the box
       const [x1, y1, x2, y2] = m[0].box, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
       const cw = clamp(Math.max((x2 - x1) * 2.5, 35), 0, 100), ch = clamp(Math.max((y2 - y1) * 2.5, 35), 0, 100);
       const L = clamp(cx - cw / 2, 0, 100 - cw), T = clamp(cy - ch / 2, 0, 100 - ch);
       const g2 = await gridShot(bmp, L / 100 * bmp.width, T / 100 * bmp.height, cw / 100 * bmp.width, ch / 100 * bmp.height);
-      const p2 = `This is a zoomed-in part of a photo. ${C.ref ? 'The FIRST image is the product wanted; the SECOND is the zoomed photo. ' : ''}Find "${m[0].label || C.q}" (the shopper asked for ${what}).
-${BOXRULE}
-Return ONLY JSON: {"found":true|false,"box":[left,top,right,bottom]}. If several, box the clearest one.`;
+      const p2 = `This is a zoomed-in part of a photo. ${C.ref ? 'The FIRST image is the product wanted; the SECOND is the zoomed photo. ' : ''}The shopper wants ${what}.
+Is that item really in this picture? Be strict: a similar-looking object (cup, tumbler, other brand) is NOT a match.
+If it is, box it. ${BOXRULE}
+Return ONLY JSON: {"found":true|false,"label":"what it actually is","box":[left,top,right,bottom]}.`;
       try{
         const r2 = await ai(p2, C.ref ? [C.ref, g2] : [g2]);
-        const b = r2 && r2.found ? pctBox(r2.box) : null;
-        if(b) m[0].box = [L + b[0] * cw / 100, T + b[1] * ch / 100, L + b[2] * cw / 100, T + b[3] * ch / 100];
-      }catch(e){}
+        if(r2 && r2.found === false){
+          clearBoxes();
+          setMsg(`<b>Not quite.</b> That looked like ${esc(r2.label || 'something else')}, not ${esc(C.q || 'your item')}. Move closer or try another spot, then scan again.`, true);
+        } else {
+          const b = r2 && r2.found ? pctBox(r2.box) : null;
+          if(b){ m[0].box = [L + b[0] * cw / 100, T + b[1] * ch / 100, L + b[2] * cw / 100, T + b[3] * ch / 100]; if(r2.label) m[0].label = r2.label; }
+          clearBoxes(); draw({ ...r, matches: m });
+        }
+      }catch(e){ draw({ ...r, matches: m }); }
     }
-    draw({ ...r, matches: m });
   }catch(e){ setMsg(e && e.code === 'rate_limited' ? 'Too many scans just now — wait a few seconds.' : 'Could not read that photo. Try again a little closer.', true); }
   finally{ C.busy = false; $('frame').classList.remove('scanning'); if(C.live) $('scan').textContent = 'Scan again'; }
 }
