@@ -803,9 +803,16 @@ async function compare(query, target, base){
     }catch(e){}
   }
   // exact electronics etc.: Google Shopping often leaves Amazon out, so ask Amazon directly
-  if(isExact && KIND === 'general' && !res.error && !(res.offers || []).some(o => /amazon/i.test(o.store) && isExactHit(o))){
-    if($('huntLine')) $('huntLine').textContent = 'Checking Amazon…';
-    try{ const ra = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query, amazon: true }) }); const ja = await ra.json(); if(ja && Array.isArray(ja.offers)) res = { ...res, offers: [...(res.offers || []), ...ja.offers] }; }catch(e){}
+  // exact searches: Google Shopping often leaves out Amazon and Walmart, so ask them directly (in parallel)
+  if(isExact && !res.error){
+    const need = [];
+    if(KIND === 'general' && !(res.offers || []).some(o => /amazon/i.test(o.store) && isExactHit(o))) need.push('amazon');
+    if(!(res.offers || []).some(o => /walmart/i.test(o.store) && isExactHit(o))) need.push('walmart');
+    if(need.length){
+      if($('huntLine')) $('huntLine').textContent = `Checking ${need.map(n => n[0].toUpperCase() + n.slice(1)).join(' and ')}…`;
+      const got = await Promise.allSettled(need.map(st => apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query, store: st }) }).then(r => r.json())));
+      got.forEach(g => { if(g.status === 'fulfilled' && g.value && Array.isArray(g.value.offers)) res = { ...res, offers: [...(res.offers || []), ...g.value.offers] }; });
+    }
   }
   clearInterval(huntTimer); clearInterval(tileTimer);
   // cheapest offer per store
@@ -819,6 +826,9 @@ async function compare(query, target, base){
   // exact mode never falls back to unrelated listings
   const offers = relevant.length || isExact ? relevant : (res.offers || []);
   const noExact = isExact && !relevant.length && (res.offers || []).length;
+  // drop too-good-to-be-true sellers: well below what the main stores charge (likely fakes or scams)
+  { const mp = offers.filter(o => MAIN_RE.test(o.store) && o.price != null).map(o => o.price);
+    if(mp.length){ const floor = Math.min(...mp) * 0.7; for(let i = offers.length - 1; i >= 0; i--) if(!MAIN_RE.test(offers[i].store) && offers[i].price != null && offers[i].price < floor) offers.splice(i, 1); } }
   // drop marked-up resellers (way above the typical price) in exact mode
   if(isExact && offers.length >= 3){ const ps = offers.map(o => o.price).filter(p => p != null).sort((a, b) => a - b), med = ps[Math.floor(ps.length / 2)]; for(let i = offers.length - 1; i >= 0; i--) if(offers[i].price > med * 1.5) offers.splice(i, 1); }
   offers.forEach(o => {
@@ -1397,8 +1407,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); D.wish = D.wish || []; renderToday(); renderSaved(); renderWish(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.13.2';
+const APP_VERSION = '2.13.3';
 const CHANGELOG = [
+  ['2.13.3', 'Nov 29, 2026', ['Exact searches check Walmart and Amazon directly', 'Too-good-to-be-true sellers hidden (e.g. $20 AirPods)']],
   ['2.13.2', 'Nov 29, 2026', ['Main stores first: Walmart, Target, Amazon, Costco (groceries: Walmart, H-E-B, Target, Costco)', 'Exact searches also check Amazon directly', 'Marked-up resellers hidden']],
   ['2.13.1', 'Nov 29, 2026', ['🎯 Exact now only shows that brand and model, no look-alikes', 'Shelf finder: highlight box always visible around the item']],
   ['2.13.0', 'Nov 29, 2026', ['⭐ Wish list: track exact models (by name or pasted link) at the cheapest store', 'Daily price checks with history, lowest price and 📉 drop alerts', '🔔 Price alerts: set a target price, get a Buy link when it hits', 'Built by MyWorkApp.io', '“Got it ✓” stops tracking']],

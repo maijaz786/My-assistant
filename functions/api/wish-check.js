@@ -1,6 +1,6 @@
 // Wish list price tracker. POST {id?} → checks one item (id) or every item due (not checked in ~20 h).
 // Called by the app (Check now / on open) and once a day by the GitHub Actions schedule.
-import { shoppingSearch, pickExact, amazonSearch, rankExact, kindOf, primaryOf } from "../../lib/shopping.js";
+import { shoppingSearch, pickExact, amazonSearch, walmartSearch, rankExact, kindOf, primaryOf } from "../../lib/shopping.js";
 export async function onRequestPost({ request, env }) {
   if (!env.DATA) return Response.json({ error: "KV binding DATA missing." }, { status: 500 });
   if (!env.SERPAPI_KEY) return Response.json({ error: "SERPAPI_KEY missing." }, { status: 500 });
@@ -19,9 +19,10 @@ export async function onRequestPost({ request, env }) {
       if (hits.filter((o) => primaryOf(o.store, kind)).length < 2) {
         try { const f = await shoppingSearch(env, w.query, true); hits = pickExact([...offers, ...f.offers], w.query); } catch {}
       }
-      if (kind === "general" && !hits.some((o) => /amazon/i.test(o.store))) {
-        try { hits = [...hits, ...pickExact(await amazonSearch(env, w.query), w.query)]; } catch {}
-      }
+      const direct = [];
+      if (kind === "general" && !hits.some((o) => /amazon/i.test(o.store))) direct.push(amazonSearch(env, w.query));
+      if (!hits.some((o) => /walmart/i.test(o.store))) direct.push(walmartSearch(env, w.query));
+      for (const r of await Promise.allSettled(direct)) if (r.status === "fulfilled") hits = [...hits, ...pickExact(r.value, w.query)];
       hits = rankExact(hits, kind);
       w.lastCheck = now; w.lastError = ""; checked++;
       if (hits.length) {
