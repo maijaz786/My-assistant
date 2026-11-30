@@ -268,8 +268,8 @@ label{display:grid;gap:6px;font-size:14px;font-weight:600}
 
 <!-- GROCERY -->
 <main class="wrap view" id="v-grocery" hidden>
-  <h2>Grocery list</h2>
-  <form class="addrow" id="grocForm"><input id="grocIn" placeholder="Add items: milk, 2 eggs, bananas" enterkeyhint="done"><button type="button" class="btn yel sm" id="grocPic">Photo</button></form>
+  <h2>Shopping list</h2>
+  <form class="addrow" id="grocForm"><input id="grocIn" placeholder="Add items: milk, batteries, paper towels" enterkeyhint="done"><button type="button" class="btn yel sm" id="grocPic">Photo</button></form>
   <div class="grid2" style="margin-top:0"><button class="btn dark sm" id="orderBtn">What to order?</button><button class="btn ghost sm" id="clearDone">Clear checked</button></div>
   <div id="grocList"></div>
 </main>
@@ -295,7 +295,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:600}
 <nav class="tabs" aria-label="Sections">
   <button class="tab on" data-v="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Find</button>
   <button class="tab" data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Saved</button>
-  <button class="tab" data-v="grocery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Grocery<span class="badge" id="bG" hidden></span></button>
+  <button class="tab" data-v="grocery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Shopping<span class="badge" id="bG" hidden></span></button>
   <button class="tab" data-v="dawat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg>Dawats<span class="badge" id="bD" hidden></span></button>
   <button class="tab" data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To-do<span class="badge" id="bT" hidden></span></button>
 </nav>
@@ -355,7 +355,7 @@ function addOrder(o){
     order: { who: String(o.who || ''), what: String(o.what || ''), app, note: String(o.note || '') } };
   D.todos.push(t); touch(); return t;
 }
-const AISLES = ['Produce','Dairy & eggs','Meat & seafood','Bakery','Pantry','Frozen','Snacks','Drinks','Household','Personal care','Baby','Other'];
+const AISLES = ['Produce','Dairy & eggs','Meat & seafood','Bakery','Pantry','Frozen','Snacks','Drinks','Household','Personal care','Health & pharmacy','Baby','Electronics','Home & garden','Clothing','Gifts','Other'];
 
 // ---------- server calls (adds the app passcode when the host asks for one) ----------
 let passWait = null;
@@ -573,7 +573,7 @@ $('picFile').onchange = async e => {
     <button class="btn yel" data-a="store">Find it on the shelf</button>
     <button class="btn dark" data-a="online">Find it online (Amazon, Walmart…)</button>
     <button class="btn ghost" data-a="save">Save it for later</button>
-    <button class="btn ghost" data-a="groc">Add to grocery list</button></div>`);
+    <button class="btn ghost" data-a="groc">Add to shopping list</button></div>`);
   $('shBody').querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a; closeSheet();
     if(a === 'store') startStore($('q').value.trim(), pic);
@@ -672,12 +672,12 @@ async function shopOnline(name, p){
 function renderOnline(it){
   {
     const alts = '';
-    $('shBody').innerHTML = `<div class="cards" style="margin-top:0">${productCard(it, { actions: `${COMPARE_ON ? '<button class="btn dark sm" id="cmpIt" style="width:100%;margin-top:6px">Compare prices at all stores</button>' : ''}<div class="acts"><button class="btn yel sm" id="svIt">Save for later</button><button class="btn ghost sm" id="grIt">Add to grocery</button></div>` })}</div>
+    $('shBody').innerHTML = `<div class="cards" style="margin-top:0">${productCard(it, { actions: `${COMPARE_ON ? '<button class="btn dark sm" id="cmpIt" style="width:100%;margin-top:6px">Compare prices at all stores</button>' : ''}<div class="acts"><button class="btn yel sm" id="svIt">Save for later</button><button class="btn ghost sm" id="grIt">Add to shopping list</button></div>` })}</div>
       ${alts ? `<div class="label">Similar</div>${alts}` : ''}
       <p class="sync" style="margin-top:14px">Store buttons open a search on each site. The price under the name is a typical estimate. ${COMPARE_ON ? 'Tap Compare for live prices.' : ''}</p>`;
     if($('cmpIt')) $('cmpIt').onclick = () => compare(it.query || it.name, null, it);
     $('svIt').onclick = () => shopFrom(null, it.query || it.name, buy => { D.saved.unshift({ ...it, buy }); touch(); toast(buy ? `Saved · shop at ${buy.store}` : 'Saved for later'); }, 'Save for later: which store?');
-    $('grIt').onclick = () => shopFrom(null, it.query || it.name, buy => addGrocery([{ name: it.name, cat: guessAisle(it.category), buy }], it.thumb), 'Add to grocery: which store?');
+    $('grIt').onclick = () => shopFrom(null, it.query || it.name, buy => addGrocery([{ name: it.name, cat: guessAisle(it.category), buy }], it.thumb), 'Add to shopping list: which store?');
   }
 }
 
@@ -803,7 +803,7 @@ async function compare(query, target, base){
     const best = rows[0];
     const actions = i => target
       ? `<button class="btn yel sm" data-pick="${i}">Choose</button>`
-      : `<button class="btn yel sm" data-grc="${i}">+ Grocery</button><button class="btn ghost sm" data-sav="${i}">Save</button>`;
+      : `<button class="btn yel sm" data-grc="${i}">+ List</button><button class="btn ghost sm" data-sav="${i}">Save</button>`;
     $('shBody').innerHTML = `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}
       ${variantsHtml()}
       ${fixHtml()}
@@ -911,7 +911,7 @@ $('savedForm').onsubmit = async e => {
 function renderSaved(){
   const el = $('savedList');
   if(!D.saved.length){ el.innerHTML = `<div class="empty-note">Snap a photo of anything you might buy later. It's saved here with links to Amazon, Walmart, Target and more.</div>`; return; }
-  el.innerHTML = `<div class="cards">${D.saved.map(it => productCard(it, { actions: `<div class="acts">${!it.query && it.thumb ? `<button class="btn yel sm" data-re="${esc(it.id)}">Identify again</button>` : ''}<button class="btn yel sm" data-sf="${esc(it.id)}">${it.buy ? 'Change store' : 'Shop from…'}</button><button class="btn ghost sm" data-g="${esc(it.id)}">Add to grocery</button><button class="btn ghost sm" data-del="${esc(it.id)}">Remove</button></div>${COMPARE_ON && it.query ? `<button class="btn dark sm" data-cmp="${esc(it.id)}" style="width:100%">${it.buy ? 'Compare again' : 'Compare prices'}</button>` : ''}` })).join('')}</div>`;
+  el.innerHTML = `<div class="cards">${D.saved.map(it => productCard(it, { actions: `<div class="acts">${!it.query && it.thumb ? `<button class="btn yel sm" data-re="${esc(it.id)}">Identify again</button>` : ''}<button class="btn yel sm" data-sf="${esc(it.id)}">${it.buy ? 'Change store' : 'Shop from…'}</button><button class="btn ghost sm" data-g="${esc(it.id)}">Add to list</button><button class="btn ghost sm" data-del="${esc(it.id)}">Remove</button></div>${COMPARE_ON && it.query ? `<button class="btn dark sm" data-cmp="${esc(it.id)}" style="width:100%">${it.buy ? 'Compare again' : 'Compare prices'}</button>` : ''}` })).join('')}</div>`;
   el.querySelectorAll('[data-cmp]').forEach(b => b.onclick = () => { const it = D.saved.find(x => x.id === b.dataset.cmp); if(it) compare(it.query || it.name, { list:'saved', id: it.id }); });
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { D.saved = D.saved.filter(x => x.id !== b.dataset.del); touch(); });
   el.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { const it = D.saved.find(x => x.id === b.dataset.sf); if(it) shopFrom(it, it.query || it.name, buy => { it.buy = buy; touch(); toast(buy ? `Shop at ${buy.store}` : 'Store removed'); }); });
@@ -934,11 +934,11 @@ function addGrocery(items, thumb){
     if(ex){ if(i.qty) ex.qty = i.qty; return; }
     D.grocery.push({ id: rid(), name, qty: i.qty || '', cat: AISLES.includes(i.cat) ? i.cat : guessAisle(i.cat || name), done: false, thumb: thumb || '', buy: i.buy || null, ts: Date.now() }); n++;
   });
-  touch(); toast(n ? `Added ${n} to grocery list` : 'Already on your list');
+  touch(); toast(n ? `Added ${n} to shopping list` : 'Already on your list');
 }
 async function parseGrocery(text, p){
-  const prompt = `${p ? `Look at the photo (it may be a product, a fridge or pantry, a receipt, or a handwritten list)${text ? ` — the user says: "${text}"` : ''}.` : `The user wants to add these to a grocery list: "${text}".`}
-List the grocery items to buy. Keep names short and normal ("Whole milk", "Bananas"). If quantities are given or obvious, include them.
+  const prompt = `${p ? `Look at the photo (it may be a product, a fridge or pantry, a receipt, or a handwritten list)${text ? ` — the user says: "${text}"` : ''}.` : `The user wants to add these to a shopping list: "${text}".`}
+List the items to buy. Keep names short and normal ("Whole milk", "Bananas"). If quantities are given or obvious, include them.
 Each item's aisle must be one of: ${AISLES.join(', ')}.
 Return ONLY JSON: {"items":[{"name":"","qty":"","cat":""}]}`;
   const r = await ai(prompt, p ? [p.blob] : [], p ? undefined : 'quick');
@@ -946,7 +946,7 @@ Return ONLY JSON: {"items":[{"name":"","qty":"","cat":""}]}`;
 }
 async function groceryFromPhoto(p){
   go('grocery'); toast('Reading your picture…');
-  try{ const items = await parseGrocery('', p); addGrocery(items, items.length === 1 ? p.thumb : ''); if(!items.length) toast('No grocery items found in that picture'); }
+  try{ const items = await parseGrocery('', p); addGrocery(items, items.length === 1 ? p.thumb : ''); if(!items.length) toast('No items found in that picture'); }
   catch(e){ toast(errText(e)); }
 }
 $('grocPic').onclick = () => choosePic('grocery');
@@ -962,10 +962,10 @@ $('grocForm').onsubmit = async e => {
     touch();
   }catch(err){}
 };
-$('clearDone').onclick = () => { const n = D.grocery.filter(g => g.done).length; if(n) backup('checked grocery items'); D.grocery = D.grocery.filter(g => !g.done); touch(); toast(n ? `Cleared ${n}` : 'Nothing checked'); };
+$('clearDone').onclick = () => { const n = D.grocery.filter(g => g.done).length; if(n) backup('checked shopping list items'); D.grocery = D.grocery.filter(g => !g.done); touch(); toast(n ? `Cleared ${n}` : 'Nothing checked'); };
 function renderGrocery(){
   const el = $('grocList');
-  if(!D.grocery.length){ el.innerHTML = `<div class="empty-note">Type items, or snap a photo of your fridge, a product or a handwritten list.</div>`; return; }
+  if(!D.grocery.length){ el.innerHTML = `<div class="empty-note">Type items, or snap a photo of a product, your fridge or a handwritten list.</div>`; return; }
   const groups = AISLES.map(a => [a, D.grocery.filter(g => g.cat === a).sort((x, y) => x.done - y.done)]).filter(g => g[1].length);
   el.innerHTML = groups.map(([a, list]) => `<div class="group"><h3>${esc(a)}</h3>${list.map(g => `
     <div class="item ${g.done ? 'done' : ''}">
@@ -983,8 +983,8 @@ function renderGrocery(){
 }
 function orderList(){
   const need = D.grocery.filter(g => !g.done);
-  const html = !need.length && !D.saved.length ? `<div class="empty-note">Your grocery list is empty — nothing to order.</div>` :
-    (need.length ? `<div class="label" style="margin-top:0">Groceries (${need.length})</div>` + need.map(g => `
+  const html = !need.length && !D.saved.length ? `<div class="empty-note">Your shopping list is empty — nothing to order.</div>` :
+    (need.length ? `<div class="label" style="margin-top:0">Shopping list (${need.length})</div>` + need.map(g => `
       <div class="item" style="flex-wrap:wrap">${g.thumb ? `<img src="${esc(g.thumb)}" alt="">` : ''}<div class="txt">${esc(g.name)}${g.qty ? `<small>${esc(g.qty)}</small>` : ''}</div>
       <button class="btn ghost sm" data-os="g:${esc(g.id)}">${g.buy ? 'Change store' : 'Choose store'}</button>
       ${COMPARE_ON ? `<button class="btn ghost sm" data-oc="g:${esc(g.id)}">${g.buy ? 'Compare' : 'Compare prices'}</button>` : ''}
@@ -1107,7 +1107,7 @@ function renderDawats(){
         <button class="store" data-dwe="${esc(d.id)}">Edit</button>
         ${d.time && d.date >= todayStr() ? `<button class="store" data-dwc="${esc(d.id)}">⏰ Phone alert</button>` : ''}
         ${d.place ? `<a class="store" href="https://maps.apple.com/?q=${encodeURIComponent(d.place)}" target="_blank" rel="noopener">Directions</a>` : ''}
-        ${d.kind === 'hosting' && d.menu && d.menu.length ? `<button class="store buy" data-dwg="${esc(d.id)}">Ingredients → grocery</button>` : ''}
+        ${d.kind === 'hosting' && d.menu && d.menu.length ? `<button class="store buy" data-dwg="${esc(d.id)}">Ingredients → shopping list</button>` : ''}
         ${d.kind === 'invited' && d.bring ? `<button class="store" data-dwb="${esc(d.id)}">Add “bring” to list</button>` : ''}
       </div>
     </div>`;
@@ -1167,7 +1167,7 @@ function dawatForm(d){
 }
 function ingredientsSheet(d){
   if(!d) return;
-  sheet('Menu → grocery list', `<div class="answer" style="margin-top:0"><b>${esc(d.title)}</b><br>${d.menu.map(esc).join(', ')}</div>
+  sheet('Menu → shopping list', `<div class="answer" style="margin-top:0"><b>${esc(d.title)}</b><br>${d.menu.map(esc).join(', ')}</div>
     <div style="display:grid;gap:10px;margin-top:12px">
       <button class="btn ghost" id="ingDish">Add the dishes as items (free)</button>
       <button class="btn yel" id="ingAI">List ingredients with AI (about 1–2 credits)</button>
@@ -1199,7 +1199,7 @@ function renderToday(){
   const soon = D.dawats.filter(d => d.date >= todayStr() && d.date <= dayStr(7)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   if(soon.length) rows.push(['dawat', soon.length, `dawat${soon.length > 1 ? 's' : ''} this week: ${soon.slice(0, 2).map(d => `${d.title} (${fmtDay(d.date)})`).join(', ')}`, '']);
   const bd = $('bD'); bd.hidden = !soon.length; bd.textContent = soon.length;
-  rows.push(['grocery', need, need ? 'items on your grocery list' : 'grocery list is empty', '']);
+  rows.push(['grocery', need, need ? 'items on your shopping list' : 'shopping list is empty', '']);
   rows.push(['saved', D.saved.length, 'items saved for later', '']);
   $('todayBox').innerHTML = rows.map(([v, n, t, c]) => `<button class="tcard ${c}" data-go="${v}"><b>${n}</b><span>${esc(t)}</span><span style="flex:none;color:var(--mute)">›</span></button>`).join('');
   $('todayBox').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -1243,8 +1243,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.12.1';
 const CHANGELOG = [
+  ['2.12.1', 'Nov 29, 2026', ['Grocery list renamed to Shopping list']],
   ['2.12.0', 'Nov 29, 2026', ['“Newer versions spotted”: shows newest/all-new models found in the search, with Compare']],
   ['2.11.1', 'Nov 29, 2026', ['Big “Similar” and “Exact” buttons at the top of price results']],
   ['2.11.0', 'Nov 29, 2026', ['Better photo reading: works out what an item does, no guessing famous brands', '“Not this?” chips and a type-it box right on the price screen', 'Default search is brand- and colour-free']],
@@ -1284,9 +1285,9 @@ function backup(reason){
 }
 const CLEARS = [
   ['doneTodos', 'Completed to-dos', () => D.todos.filter(t => t.done).length, () => { D.todos = D.todos.filter(t => !t.done); }],
-  ['doneGroc', 'Checked grocery items', () => D.grocery.filter(g => g.done).length, () => { D.grocery = D.grocery.filter(g => !g.done); }],
+  ['doneGroc', 'Checked shopping list items', () => D.grocery.filter(g => g.done).length, () => { D.grocery = D.grocery.filter(g => !g.done); }],
   ['todos', 'All to-dos and order reminders', () => D.todos.length, () => { D.todos = []; }],
-  ['grocery', 'Whole grocery list', () => D.grocery.length, () => { D.grocery = []; }],
+  ['grocery', 'Whole shopping list', () => D.grocery.length, () => { D.grocery = []; }],
   ['saved', 'All saved items', () => D.saved.length, () => { D.saved = []; }],
   ['pastDawats', 'Past dawats', () => D.dawats.filter(d => d.date < todayStr()).length, () => { D.dawats = D.dawats.filter(d => d.date >= todayStr()); }],
   ['all', 'Everything', () => D.todos.length + D.grocery.length + D.saved.length + D.dawats.length, () => { D.todos = []; D.grocery = []; D.saved = []; D.dawats = []; }]
@@ -1369,7 +1370,7 @@ You are the router for a personal shopping and reminder app. The user said: "${t
 Pick ONE action:
 - "store_find": they want to find a physical item on a shelf in a store they're in (often just a product name, e.g. "Nutella", "niece birthday card").
 - "shop_online": they want to find/buy something online (mentions online, Amazon, Walmart, order, buy, "find me").
-- "add_grocery": add food/household items to the grocery list.
+- "add_grocery": add food/household items (groceries, household, anything to buy) to the shopping list.
 - "add_dawat": a dawat / dinner invitation / party they are hosting or invited to. Fill "dawat".
 - "order_for": order food or a gift for someone through a delivery app (Uber Eats, Swiggy, DoorDash), e.g. "order pizza for Sara on Uber Eats at 7". Fill "order".
 - "add_todo": a task or reminder.
