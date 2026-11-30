@@ -785,6 +785,8 @@ async function compare(query, target, base){
     if(exTxt.length && !exTxt.slice(0, 2).some(w => tj.includes(' ' + w))) return false;   // brand or product name must be there
     return exTxt.filter(w => tj.includes(' ' + w)).length >= Math.max(1, Math.ceil(exTxt.length * 0.6));
   };
+  const KIND = /\b(milk|eggs?|bread|rice|flour|sugar|oil|butter|cheese|yogurt|juice|water|soda|coke|pepsi|coffee|tea|cereal|snacks?|chips|cookies|candy|chocolate|nutella|fruit|apples?|bananas?|vegetables?|meat|chicken|beef|lamb|fish|frozen|pasta|sauce|spices?|masala|atta|dal|lentils?|beans|nuts|almonds|diapers|wipes|detergent|tissue|paper towels?|toilet paper|shampoo|soap|toothpaste|grocery)\b/i.test(query) ? 'grocery' : 'general';
+  const MAIN_RE = KIND === 'grocery' ? /walmart|h-?e-?b\b|target|costco/i : /walmart|target|amazon|costco/i;
   let res = { offers: [] };
   try{
     const r = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query }) });
@@ -800,6 +802,11 @@ async function compare(query, target, base){
       if(j2 && Array.isArray(j2.offers) && j2.offers.length) res = { ...j2, offers: [...j2.offers, ...(res.offers || [])] };
     }catch(e){}
   }
+  // exact electronics etc.: Google Shopping often leaves Amazon out, so ask Amazon directly
+  if(isExact && KIND === 'general' && !res.error && !(res.offers || []).some(o => /amazon/i.test(o.store) && isExactHit(o))){
+    if($('huntLine')) $('huntLine').textContent = 'Checking Amazon…';
+    try{ const ra = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query, amazon: true }) }); const ja = await ra.json(); if(ja && Array.isArray(ja.offers)) res = { ...res, offers: [...(res.offers || []), ...ja.offers] }; }catch(e){}
+  }
   clearInterval(huntTimer); clearInterval(tileTimer);
   // cheapest offer per store
   const by = {};
@@ -812,6 +819,8 @@ async function compare(query, target, base){
   // exact mode never falls back to unrelated listings
   const offers = relevant.length || isExact ? relevant : (res.offers || []);
   const noExact = isExact && !relevant.length && (res.offers || []).length;
+  // drop marked-up resellers (way above the typical price) in exact mode
+  if(isExact && offers.length >= 3){ const ps = offers.map(o => o.price).filter(p => p != null).sort((a, b) => a - b), med = ps[Math.floor(ps.length / 2)]; for(let i = offers.length - 1; i >= 0; i--) if(offers[i].price > med * 1.5) offers.splice(i, 1); }
   offers.forEach(o => {
     const ms = findMyStore(o.store), k = ms ? 'my:' + ms.id : (storeKey(o.store) || normName(o.store));
     const name = ms ? ms.name : (storeKey(o.store) && LINKS[storeKey(o.store)] ? LINKS[storeKey(o.store)]('')[0] : String(o.store));
@@ -840,6 +849,9 @@ async function compare(query, target, base){
     const fallback = !rows.length && all.length > 0;
     if(fallback) rows = all.slice(0, 8);
     const notFound = (res.source === 'google' ? sel().filter(st => !all.some(r => r.mine === st.id)) : sel());
+    // main stores for this kind of item come first; a small seller only leads if 10%+ cheaper
+    { const main = rows.filter(r => MAIN_RE.test(r.name)), rest = rows.filter(r => !MAIN_RE.test(r.name));
+      if(main.length) rows = rest.length && rest[0].price < main[0].price * 0.9 ? [rest[0], ...main, ...rest.slice(1)] : [...main, ...rest]; }
     const best = rows[0];
     const actions = i => target
       ? `<button class="btn yel sm" data-pick="${i}">Choose</button>`
@@ -1385,8 +1397,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); D.wish = D.wish || []; renderToday(); renderSaved(); renderWish(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.13.1';
+const APP_VERSION = '2.13.2';
 const CHANGELOG = [
+  ['2.13.2', 'Nov 29, 2026', ['Main stores first: Walmart, Target, Amazon, Costco (groceries: Walmart, H-E-B, Target, Costco)', 'Exact searches also check Amazon directly', 'Marked-up resellers hidden']],
   ['2.13.1', 'Nov 29, 2026', ['🎯 Exact now only shows that brand and model, no look-alikes', 'Shelf finder: highlight box always visible around the item']],
   ['2.13.0', 'Nov 29, 2026', ['⭐ Wish list: track exact models (by name or pasted link) at the cheapest store', 'Daily price checks with history, lowest price and 📉 drop alerts', '🔔 Price alerts: set a target price, get a Buy link when it hits', 'Built by MyWorkApp.io', '“Got it ✓” stops tracking']],
   ['2.12.1', 'Nov 29, 2026', ['Grocery list renamed to Shopping list']],
