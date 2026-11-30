@@ -3,11 +3,11 @@ export async function onRequestGet({ env }) { return Response.json({ on: !!env.S
 export async function onRequestPost({ request, env }) {
   const key = env.SERPAPI_KEY;
   if (!key) return Response.json({ source: "off", offers: [], error: "Price compare is turned off." });
-  let q = "";
-  try { q = String((await request.json()).query || "").trim().slice(0, 200); } catch {}
+  let q = "", full = false;
+  try { const b = await request.json(); q = String(b.query || "").trim().slice(0, 200); full = !!b.full; } catch {}
   if (!q) return Response.json({ error: "Missing query." }, { status: 400 });
   // recent searches are remembered for 6 hours (fast, and saves free SerpApi searches)
-  const cacheKey = "p:" + q.toLowerCase().replace(/\s+/g, " ");
+  const cacheKey = "p:" + (full ? "full:" : "") + q.toLowerCase().replace(/\s+/g, " ");
   if (env.DATA) { const hit = await env.DATA.get(cacheKey, "json"); if (hit) return Response.json({ ...hit, cached: true }); }
   const call = async (engine) => {
     const u = new URL("https://serpapi.com/search.json");
@@ -19,7 +19,8 @@ export async function onRequestPost({ request, env }) {
   };
   try {
     let j;
-    try { j = await call("google_shopping_light"); } catch (e) { console.log(String(e)); j = await call("google_shopping"); }
+    if (full) j = await call("google_shopping");   // deeper search: more stores, a bit slower
+    else { try { j = await call("google_shopping_light"); } catch (e) { console.log(String(e)); j = await call("google_shopping"); } }
     const list = [...(j.shopping_results || []), ...(j.inline_shopping_results || [])];
     const offers = list.map((x) => ({
       store: String(x.source || x.seller || ""), title: String(x.title || ""),
@@ -27,7 +28,7 @@ export async function onRequestPost({ request, env }) {
       url: String(x.link || x.product_link || ""), thumb: x.thumbnail ? String(x.thumbnail) : undefined,
       note: x.delivery ? String(x.delivery) : undefined,
     })).filter((o) => o.store && o.url.startsWith("http"));
-    const out = { source: "google", offers };
+    const out = { source: "google", offers, full };
     if (env.DATA && offers.length) await env.DATA.put(cacheKey, JSON.stringify(out), { expirationTtl: 21600 }).catch(() => {});
     return Response.json(out);
   } catch (err) {

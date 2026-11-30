@@ -679,6 +679,17 @@ let COMPARE_ON = false; // turns on automatically when a SerpApi key is set on t
 apiFetch('/api/prices').then(r => r.json()).then(j => { if(j && j.on){ COMPARE_ON = true; render(); } }).catch(() => {});
 async function compare(query, target, base){
   if(!COMPARE_ON){ toast('Price compare is paused'); return; }
+  if(!base && !compare.sharp) compare.sharp = {};
+  // very short names ("Water") → a real shopping search ("bottled water 24 pack"); original kept as a chip
+  if(!base && cleanTitle(query).split(/\s+/).length <= 2 && !compare.sharp[query.toLowerCase()]){
+    sheet('Compare prices', spinner(`Getting ready to search for ${query}…`));
+    try{
+      const r = await ai(`A shopper in the US wants to buy "${query}" (from their grocery or shopping list). Write the search words a US store website would need to find the usual product, adding the common type/size/pack (e.g. "Water" → "bottled water 24 pack", "Eggs" → "large eggs 12 count", "Milk" → "whole milk 1 gallon"). Keep it under 6 words. Return ONLY JSON: {"query":""}`, [], 'quick');
+      if(r && r.query) compare.sharp[query.toLowerCase()] = String(r.query).slice(0, 80);
+    }catch(e){}
+  }
+  const original = query;
+  if(!base && compare.sharp[query.toLowerCase()]){ base = { name: query, generic: compare.sharp[query.toLowerCase()], query: original, short: query.toLowerCase() }; query = base.generic; }
   ensureStores();
   const sel = () => D.stores.filter(st => D.cmpSel.includes(st.id));
   const chipsHtml = () => `<div class="label" style="margin-top:4px">Compare at</div><div class="chips cmpchips" id="cmpChips">${D.stores.map(st => `<button type="button" class="chip ${D.cmpSel.includes(st.id) ? 'on' : ''}" data-cs="${esc(st.id)}">${esc(st.name)}</button>`).join('')}<button type="button" class="chip ${D.cmpOthers ? 'on' : ''}" data-cs="__others">Other stores</button><button type="button" class="chip" id="cmpEdit">Edit stores</button></div>`;
@@ -696,7 +707,7 @@ async function compare(query, target, base){
   const short = (base && base.short) || cleanTitle(query).split(' ').slice(0, 2).join(' ');
   // what to search for: brand-free (default for photos) or the exact brand
   const variants = base ? [...new Set([base.generic, base.query].filter(Boolean))] : [];
-  const variantsHtml = () => variants.length > 1 ? `<div class="label" style="margin-top:4px">Search for</div><div class="chips cmpchips">${variants.map((v, i) => `<button type="button" class="chip ${v === query ? 'on' : ''}" data-qv="${i}">${i === 0 && v === base.generic ? 'Any brand: ' : 'Only: '}${esc(v)}</button>`).join('')}</div>` : '';
+  const variantsHtml = () => variants.length > 1 ? `<div class="label" style="margin-top:4px">Search for</div><div class="chips cmpchips">${variants.map((v, i) => `<button type="button" class="chip ${v === query ? 'on' : ''}" data-qv="${i}">${i === 0 && v === base.generic ? (base.thumb ? 'Any brand: ' : 'Search: ') : (base.thumb ? 'Only: ' : 'Just: ')}${esc(v)}</button>`).join('')}</div>` : '';
   const wireVariants = () => document.querySelectorAll('[data-qv]').forEach(b => b.onclick = () => { const v = variants[+b.dataset.qv]; if(v !== query) compare(v, target, base); });
   const LINES = [`Your assistant is looking for ${short}…`, 'Hunting for the best price…', ...LOAD.slice(0, 6).map((st, i) => [`Checking ${st.name} shelves…`, `Peeking at ${st.name}…`, `Asking ${st.name} nicely…`, `Sizing up ${st.name}…`, `Haggling with ${st.name}…`, `Scanning ${st.name}…`][i % 6]), 'Lining up the deals…'];
   sheet('Compare prices', `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}${variantsHtml()}
@@ -729,6 +740,15 @@ async function compare(query, target, base){
     const r = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query }) });
     if(r.status === 429) res.error = 'rate'; else res = await r.json();
   }catch(e){ res.error = 'network'; }
+  const mineCount = (res.offers || []).filter(o => { const ms = findMyStore(o.store); return ms && D.cmpSel.includes(ms.id); }).length;
+  if(!res.error && res.source === 'google' && !res.full && mineCount === 0){
+    if($('huntLine')) $('huntLine').textContent = 'Checking more stores…';
+    try{
+      const r2 = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query, full: true }) });
+      const j2 = await r2.json();
+      if(j2 && Array.isArray(j2.offers) && j2.offers.length) res = { ...j2, offers: [...j2.offers, ...(res.offers || [])] };
+    }catch(e){}
+  }
   clearInterval(huntTimer); clearInterval(tileTimer);
   // cheapest offer per store
   const by = {};
@@ -754,7 +774,9 @@ async function compare(query, target, base){
   const err = res.error === 'rate' ? 'Too many price checks, wait a minute.' : res.error ? 'Live prices are not available right now, so only store searches are shown.' : '';
   const buyOf = r => ({ store: r.name, price: r.price, url: storeUrl(r.name, r.url, cleanTitle(r.title || query)), title: r.title || query });
   const draw = () => {
-    const rows = all.filter(r => r.mine ? D.cmpSel.includes(r.mine) : D.cmpOthers);
+    let rows = all.filter(r => r.mine ? D.cmpSel.includes(r.mine) : D.cmpOthers);
+    const fallback = !rows.length && all.length > 0;
+    if(fallback) rows = all.slice(0, 8);
     const notFound = (res.source === 'google' ? sel().filter(st => !all.some(r => r.mine === st.id)) : sel());
     const best = rows[0];
     const actions = i => target
@@ -765,6 +787,7 @@ async function compare(query, target, base){
       ${variantsHtml()}
       ${chipsHtml()}
       ${err ? `<p class="sync">${esc(err)}</p>` : ''}
+      ${fallback ? `<p class="sync" style="font-weight:600">None of your picked stores had it, so here are the cheapest from other stores.</p>` : ''}
       ${!rows.length && !err ? `<div class="empty-note">No prices at the stores you picked. ${all.length ? `Tap “Other stores” to see ${all.length} other result${all.length > 1 ? 's' : ''}.` : 'Try a shorter name.'}</div>` : ''}
       ${rows.map((r, i) => `<div class="offer pop ${r === best ? 'best' : ''}" style="animation-delay:${Math.min(i, 12) * 90}ms">
         <div class="orow"><b>${esc(r.name)}${r === best ? ' <span class="due soon">Cheapest</span>' : ''}${r.mine ? '' : ' <span class="due">Other</span>'}</b><span class="oprice">${money(r.price)}</span></div>
@@ -1195,8 +1218,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 const CHANGELOG = [
+  ['2.10.0', 'Nov 29, 2026', ['Short names like “Water” become real shopping searches (“bottled water 24 pack”)', 'Automatic deeper search when your stores don\'t show up', 'Shows the cheapest other stores instead of an empty screen']],
   ['2.9.0', 'Nov 29, 2026', ['Shelf finder shows the highlight right away, then double-checks it in the background', 'Stricter matching: look-alikes (cups, other brands) are rejected', 'Faster AI fallbacks and smaller photo uploads']],
   ['2.8.0', 'Nov 29, 2026', ['New search screen: radar with your photo and a live store board that flips to prices', '“Also found at” shows prices at stores you switched off']],
   ['2.7.0', 'Nov 29, 2026', ['Photo → Shop online goes straight to prices, searching the item type (any brand) first', 'Switch to “only this brand” with one tap', 'Hides results that don\'t match the item', 'Faster photo reading; recent price searches remembered for 6 hours']],
