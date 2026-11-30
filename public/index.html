@@ -173,6 +173,15 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
 .seg button b{font:800 15px Archivo,sans-serif}.seg button small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.seg button.on small{color:inherit;opacity:.8}
 .newer{background:color-mix(in srgb,var(--hl) 12%,transparent);border-radius:14px;padding:4px 10px 6px;margin:8px 0}
+.savedseg{margin-bottom:6px}
+.walert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:color-mix(in srgb,var(--ok) 14%,var(--card));border:2px solid var(--ok);border-radius:16px;padding:12px 14px;margin:6px 0 12px}
+.walert small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;gap:4px}
+.wcard.dropped{border:2px solid var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 15%,transparent)}
+.wbest{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wbest small{display:block;color:var(--mute);font-size:12px}
+.wdrop{color:var(--ok);font-weight:700;font-size:14px}
+.spark{color:var(--ok);flex:none}
 .store.ue{background:#06c167;color:#fff;border-color:#06c167}
 .store.sw{background:#fc8019;color:#fff;border-color:#fc8019}
 .store.dd{background:#eb1700;color:#fff;border-color:#eb1700}
@@ -261,9 +270,20 @@ label{display:grid;gap:6px;font-size:14px;font-weight:600}
 
 <!-- SAVED -->
 <main class="wrap view" id="v-saved" hidden>
+  <div class="seg savedseg"><button type="button" class="on" data-sv="wish"><b>⭐ Wish list</b><small id="wishCount">tracking prices daily</small></button><button type="button" data-sv="saved"><b>🔖 Saved</b><small id="savedCount">items for later</small></button></div>
+  <section id="wishSec">
+    <h2>Wish list</h2>
+    <p class="sync" style="margin-top:2px">Add what you want. I'll find the exact model at the cheapest store and re-check every day until you tap “Got it”.</p>
+    <form class="addrow" id="wishForm"><input id="wishIn" placeholder="AirPods Pro 3, or paste a product link" enterkeyhint="done"><button class="btn yel sm">Track</button></form>
+    <div class="addrow" style="margin-top:-4px"><label class="sync" for="wishTarget" style="align-self:center;white-space:nowrap">🔔 Alert me at $</label><input id="wishTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="optional, e.g. 179"></div>
+    <div id="wishAlerts"></div>
+    <div id="wishList"></div>
+  </section>
+  <section id="savedSec" hidden>
   <h2>Saved for later</h2>
   <form class="addrow" id="savedForm"><input id="savedIn" placeholder="Save an item by name…" enterkeyhint="done"><button type="button" class="btn yel sm" id="savedPic">Photo</button></form>
   <div id="savedList"></div>
+  </section>
 </main>
 
 <!-- GROCERY -->
@@ -294,7 +314,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:600}
 
 <nav class="tabs" aria-label="Sections">
   <button class="tab on" data-v="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Find</button>
-  <button class="tab" data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Saved</button>
+  <button class="tab" data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Saved<span class="badge" id="bW" hidden></span></button>
   <button class="tab" data-v="grocery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Shopping<span class="badge" id="bG" hidden></span></button>
   <button class="tab" data-v="dawat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg>Dawats<span class="badge" id="bD" hidden></span></button>
   <button class="tab" data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To-do<span class="badge" id="bT" hidden></span></button>
@@ -384,6 +404,11 @@ async function apiFetch(path, opts = {}, tries = 0){
 // ---------- data ----------
 let D = ls.get('qf-data', { saved: [], grocery: [], todos: [], dawats: [] }); D.dawats = D.dawats || [];
 let saveTimer = null;
+async function saveNow(){
+  clearTimeout(saveTimer); ls.set('qf-data', D);
+  try{ const r = await apiFetch('/api/data', { method:'PUT', headers:{ 'content-type':'application/json' }, body: JSON.stringify(D) }); $('sync').textContent = r.ok ? 'Synced' : 'Saved on this phone'; return r.ok; }
+  catch(e){ $('sync').textContent = 'Saved on this phone'; return false; }
+}
 function persist(){
   ls.set('qf-data', D); render();
   clearTimeout(saveTimer); $('sync').textContent = 'Saving…';
@@ -893,6 +918,103 @@ Return ONLY JSON: {"stores":[{"name":"","website":"https://...","search":"https:
   };
 }
 
+// ---------- wish list ----------
+D.wish = D.wish || [];
+let savedView = 'wish';
+document.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { savedView = b.dataset.sv; document.querySelectorAll('[data-sv]').forEach(x => x.classList.toggle('on', x === b)); $('wishSec').hidden = savedView !== 'wish'; $('savedSec').hidden = savedView !== 'saved'; if(savedView === 'wish') seenDrops(); });
+// product name from a pasted store link (Amazon/Walmart/Target/Best Buy put it in the address)
+function nameFromLink(u){
+  try{
+    const url = new URL(u), host = url.hostname.replace(/^www\./, ''), parts = url.pathname.split('/').filter(Boolean);
+    let slug = '';
+    if(/amazon\./.test(host)){ const i = parts.findIndex(p => p === 'dp' || p === 'gp'); slug = i > 0 ? parts[i - 1] : ''; }
+    else if(/walmart\.com/.test(host)){ const i = parts.indexOf('ip'); slug = i >= 0 ? parts[i + 1] : ''; }
+    else if(/target\.com/.test(host)){ const i = parts.indexOf('p'); slug = i >= 0 ? parts[i + 1] : ''; }
+    else if(/bestbuy\.com/.test(host)){ slug = parts[1] || ''; }
+    else slug = parts.find(p => /[a-z]-[a-z]/i.test(p) && p.length > 8) || '';
+    slug = decodeURIComponent(slug).replace(/\.p$|\.html?$/i, '').replace(/[-_+]+/g, ' ').trim();
+    return slug.length > 3 ? slug : '';
+  }catch(e){ return ''; }
+}
+async function wishCheck(id){
+  if(!COMPARE_ON) return null;
+  await saveNow();
+  try{
+    const r = await apiFetch('/api/wish-check', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id }) });
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok || !Array.isArray(j.wish)) throw new Error(j.error || r.status);
+    // merge the tracking results into our copy
+    j.wish.forEach(sw => { const w = D.wish.find(x => x.id === sw.id); if(w) ['best','others','low','history','lastCheck','lastError','drop','hit'].forEach(k => { if(sw[k] !== undefined) w[k] = sw[k]; }); });
+    const hits = D.wish.filter(w => w.hit && !w.hit.seen && !w.hit.cleared && !w.got);
+    if(hits.length){ toast(`🔔 ${hits[0].name} hit your price: ${money(hits[0].hit.price)} at ${hits[0].hit.store}`); try{ navigator.vibrate && navigator.vibrate([120, 60, 120]); }catch(e){} }
+    const drops = D.wish.filter(w => w.drop && !w.drop.seen && !w.got);
+    if(!hits.length && drops.length) toast(`📉 Price drop: ${drops[0].name} now ${money(drops[0].drop.to)} at ${drops[0].drop.store}`);
+    touch(); return j;
+  }catch(e){ toast('Price check failed. Try again later.'); return null; }
+}
+function seenDrops(){ let ch = false; D.wish.forEach(w => { if(w.drop && !w.drop.seen){ w.drop.seen = true; ch = true; } }); if(ch) setTimeout(touch, 4000); }
+$('wishForm').onsubmit = async e => {
+  e.preventDefault(); let t = $('wishIn').value.trim(); if(!t) return; $('wishIn').value = '';
+  const link = /^https?:\/\//i.test(t) ? t.match(/https?:\/\/\S+/)[0] : '';
+  let name = link ? nameFromLink(link) : t;
+  if(link && !name){ toast('That link doesn’t include the product name. Type the name instead (e.g. AirPods Pro 3).'); $('wishIn').value = ''; return; }
+  const tg = parseFloat($('wishTarget').value); $('wishTarget').value = '';
+  const w = { id: rid(), name: name.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 90), query: name.slice(0, 120), link, added: Date.now(), history: [], got: false, target: tg > 0 ? tg : null };
+  D.wish.unshift(w); touch(); toast(`Tracking ${w.name}. Checking prices…`);
+  w.checking = true; renderWish();
+  await wishCheck(w.id); w.checking = false; renderWish();
+};
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+function spark(h){
+  const pts = (h || []).slice(-30).map(x => x.price); if(pts.length < 2) return '';
+  const lo = Math.min(...pts), hi = Math.max(...pts), W = 120, H = 28, sx = W / (pts.length - 1);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${(i * sx).toFixed(1)},${(hi === lo ? H / 2 : H - 3 - (p - lo) / (hi - lo) * (H - 6)).toFixed(1)}`).join('');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-label="Price history"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function renderWish(){
+  const el = $('wishList'); if(!el) return;
+  const live = D.wish.filter(w => !w.got), got = D.wish.filter(w => w.got);
+  $('wishCount').textContent = live.length ? `${live.length} tracking · checked daily` : 'tracking prices daily';
+  $('savedCount').textContent = `${D.saved.length} item${D.saved.length === 1 ? '' : 's'} for later`;
+  const drops = live.filter(w => (w.drop && !w.drop.seen) || (w.hit && !w.hit.cleared && Number(w.target) > 0)).length; const bw = $('bW'); bw.hidden = !drops; bw.textContent = drops;
+  const hitL = live.filter(w => w.hit && !w.hit.cleared && Number(w.target) > 0);
+  $('wishAlerts').innerHTML = hitL.map(w => `<div class="walert"><div><b>🔔 ${esc(w.name)} hit your price</b><small>${money(w.hit.price)} at ${esc((findMyStore(w.hit.store) || {}).name || w.hit.store)} · target ${money(w.target)} · ${ago(w.hit.at)}</small></div>${orderLink(w.hit.store, w.hit.url, w.hit.title || w.name, 'Buy now', 'buy')}</div>`).join('');
+  if(hitL.some(w => !w.hit.seen)){ hitL.forEach(w => w.hit.seen = true); setTimeout(touch, 5000); }
+  if(!D.wish.length){ el.innerHTML = `<div class="empty-note">Nothing tracked yet. Try “AirPods Pro 3”, or paste a link from Amazon, Walmart or Target.</div>`; return; }
+  const card = w => `<div class="wcard ${w.drop && !w.drop.seen ? 'dropped' : ''}">
+    <div class="orow"><b>${esc(w.name)}</b>${w.got ? '<span class="due">Got it ✓</span>' : ''}</div>
+    ${w.checking ? spinner('Finding the cheapest exact match…') : w.best ? `
+      <div class="wbest"><div><span class="oprice">${money(w.best.price)}</span> <span class="sync">at ${esc((findMyStore(w.best.store) || {}).name || w.best.store)}</span>
+        ${w.drop && !w.got ? `<div class="wdrop">📉 Down from ${money(w.drop.from)}</div>` : ''}
+        ${w.low && w.low.price < w.best.price ? `<small>Lowest seen ${money(w.low.price)} (${esc(w.low.store)})</small>` : w.history && w.history.length > 1 ? '<small>This is the lowest seen</small>' : ''}</div>${spark(w.history)}</div>
+      <small class="sync">${esc(cleanTitle(w.best.title))}${w.best.stale ? ' · not found on last check' : ''}</small>
+      ${w.others && w.others.length ? `<small class="sync">Also: ${w.others.map(o => `${esc((findMyStore(o.store) || {}).name || o.store)} ${money(o.price)}`).join(' · ')}</small>` : ''}`
+      : `<small class="sync">${w.lastCheck ? (w.lastError ? 'Check failed: ' + esc(w.lastError) : 'No exact match found yet. I’ll keep looking daily.') : 'Not checked yet.'}</small>`}
+    ${w.got ? '' : `<small class="sync">🔔 ${Number(w.target) > 0 ? `Alert at ${money(w.target)}${w.best && w.best.price > w.target ? ` · ${money(w.best.price - w.target)} to go` : ''} · <a href="#" data-wtgt="${esc(w.id)}">change</a>` : `<a href="#" data-wtgt="${esc(w.id)}">Set a price alert</a>`}</small>`}
+    <small class="sync">${w.lastCheck ? 'Checked ' + ago(w.lastCheck) : ''}${w.link ? ` · <a href="${esc(w.link)}" target="_blank" rel="noopener">your link</a>` : ''}</small>
+    <div class="stores" style="margin-top:6px">
+      ${w.best && !w.got ? orderLink(w.best.store, w.best.url, w.best.title || w.name, 'Order', 'ggl') : ''}
+      ${w.got ? `<button class="store" data-wun="${esc(w.id)}">Track again</button>` : `<button class="store buy" data-wgot="${esc(w.id)}">Got it ✓</button><button class="store" data-wchk="${esc(w.id)}">Check now</button><button class="store" data-wcmp="${esc(w.id)}">All prices</button>`}
+      <button class="x" data-wdel="${esc(w.id)}" aria-label="Remove">✕</button>
+    </div></div>`;
+  el.innerHTML = live.map(card).join('') + (got.length ? `<details class="opts"><summary>Already got (${got.length})</summary>${got.map(card).join('')}</details>` : '');
+  const f = id => D.wish.find(x => x.id === id);
+  el.querySelectorAll('[data-wgot]').forEach(b => b.onclick = () => { const w = f(b.dataset.wgot); if(w){ w.got = true; w.gotAt = Date.now(); touch(); toast('Nice! Stopped tracking it.'); } });
+  el.querySelectorAll('[data-wtgt]').forEach(b => b.onclick = async e => {
+    e.preventDefault(); const w = f(b.dataset.wtgt); if(!w) return;
+    const v = prompt(`Alert me when ${w.name} is at or below ($). Leave empty to turn off.`, w.target || (w.best ? Math.floor(w.best.price * 0.9) : ''));
+    if(v === null) return; const n = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+    w.target = n > 0 ? n : null; w.hit = null; touch();
+    if(w.target){ toast(`Alert set at ${money(w.target)}. Checking now…`); w.checking = true; renderWish(); await wishCheck(w.id); w.checking = false; renderWish(); }
+  });
+  el.querySelectorAll('[data-wun]').forEach(b => b.onclick = () => { const w = f(b.dataset.wun); if(w){ w.got = false; touch(); } });
+  el.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { D.wish = D.wish.filter(x => x.id !== b.dataset.wdel); touch(); });
+  el.querySelectorAll('[data-wchk]').forEach(b => b.onclick = async () => { const w = f(b.dataset.wchk); if(!w) return; w.checking = true; renderWish(); await wishCheck(w.id); w.checking = false; renderWish(); });
+  el.querySelectorAll('[data-wcmp]').forEach(b => b.onclick = () => { const w = f(b.dataset.wcmp); if(w) compare(w.query, null, { name: w.name, query: w.query, generic: w.query, short: w.query.split(' ').slice(-2).join(' ') }); });
+}
+// check due items once when the app opens (the daily schedule also does this on the server)
+setTimeout(() => { if(COMPARE_ON && D.wish.some(w => !w.got && (!w.lastCheck || Date.now() - w.lastCheck > 20 * 3600e3))) wishCheck(null); }, 4000);
+
 // ---------- saved ----------
 async function saveFromPhoto(p){
   go('saved'); toast('Saving your item…');
@@ -1200,6 +1322,10 @@ function renderToday(){
   if(soon.length) rows.push(['dawat', soon.length, `dawat${soon.length > 1 ? 's' : ''} this week: ${soon.slice(0, 2).map(d => `${d.title} (${fmtDay(d.date)})`).join(', ')}`, '']);
   const bd = $('bD'); bd.hidden = !soon.length; bd.textContent = soon.length;
   rows.push(['grocery', need, need ? 'items on your shopping list' : 'shopping list is empty', '']);
+  const wl = (D.wish || []).filter(w => !w.got), wd = wl.filter(w => w.drop && !w.drop.seen).length;
+  const wh = wl.filter(w => w.hit && !w.hit.cleared && Number(w.target) > 0).length;
+  if(wh) rows.push(['saved', wh, `🔔 hit your target price. Tap to buy`, 'warn']);
+  if(wl.length) rows.push(['saved', wl.length, `on your wish list${wd ? ` · 📉 ${wd} price drop${wd > 1 ? 's' : ''}` : ''}`, wd ? 'warn' : '']);
   rows.push(['saved', D.saved.length, 'items saved for later', '']);
   $('todayBox').innerHTML = rows.map(([v, n, t, c]) => `<button class="tcard ${c}" data-go="${v}"><b>${n}</b><span>${esc(t)}</span><span style="flex:none;color:var(--mute)">›</span></button>`).join('');
   $('todayBox').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -1240,11 +1366,12 @@ $('orderFor').onclick = () => orderForm();
 const TRY = ['Nutella', 'Add milk, eggs and bananas', 'Order biryani for Mom on Swiggy Sunday 7pm', 'Dawat at Khala’s Saturday 7pm', 'Remind me to call the pharmacy tomorrow 10am', 'What do I need to order?', 'Find me a kids water bottle online'];
 $('tryChips').innerHTML = TRY.map(t => `<button class="chip">${esc(t)}</button>`).join('');
 $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').value = b.textContent; ask(); });
-function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
+function render(){ ensureStores(); D.wish = D.wish || []; renderToday(); renderSaved(); renderWish(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.12.1';
+const APP_VERSION = '2.13.0';
 const CHANGELOG = [
+  ['2.13.0', 'Nov 29, 2026', ['⭐ Wish list: track exact models (by name or pasted link) at the cheapest store', 'Daily price checks with history, lowest price and 📉 drop alerts', '🔔 Price alerts: set a target price, get a Buy link when it hits', 'Built by MyWorkApp.io', '“Got it ✓” stops tracking']],
   ['2.12.1', 'Nov 29, 2026', ['Grocery list renamed to Shopping list']],
   ['2.12.0', 'Nov 29, 2026', ['“Newer versions spotted”: shows newest/all-new models found in the search, with Compare']],
   ['2.11.1', 'Nov 29, 2026', ['Big “Similar” and “Exact” buttons at the top of price results']],
@@ -1276,11 +1403,11 @@ const CHANGELOG = [
   ['1.1.0', 'Nov 27, 2026', ['More accurate highlight boxes (grid + zoom-in check)']],
   ['1.0.0', 'Nov 27, 2026', ['QuickFind: type or photo an item and find it on the shelf']]
 ];
-$('verLine').textContent = `My Assistant v${APP_VERSION}`;
+$('verLine').textContent = `My Assistant v${APP_VERSION} · Built by MyWorkApp.io`;
 const backups = { get(){ return ls.get('qf-backups', []); }, set(v){ ls.set('qf-backups', v); } };
 function backup(reason){
   const b = backups.get();
-  b.unshift({ id: rid(), at: Date.now(), reason, data: { saved: D.saved, grocery: D.grocery, todos: D.todos, dawats: D.dawats } });
+  b.unshift({ id: rid(), at: Date.now(), reason, data: { saved: D.saved, grocery: D.grocery, todos: D.todos, dawats: D.dawats, wish: D.wish } });
   backups.set(b.slice(0, 5));
 }
 const CLEARS = [
@@ -1289,6 +1416,7 @@ const CLEARS = [
   ['todos', 'All to-dos and order reminders', () => D.todos.length, () => { D.todos = []; }],
   ['grocery', 'Whole shopping list', () => D.grocery.length, () => { D.grocery = []; }],
   ['saved', 'All saved items', () => D.saved.length, () => { D.saved = []; }],
+  ['wishGot', 'Wish list items you already got', () => (D.wish || []).filter(w => w.got).length, () => { D.wish = D.wish.filter(w => !w.got); }],
   ['pastDawats', 'Past dawats', () => D.dawats.filter(d => d.date < todayStr()).length, () => { D.dawats = D.dawats.filter(d => d.date >= todayStr()); }],
   ['all', 'Everything', () => D.todos.length + D.grocery.length + D.saved.length + D.dawats.length, () => { D.todos = []; D.grocery = []; D.saved = []; D.dawats = []; }]
 ];
@@ -1310,7 +1438,7 @@ function openSettings(){
     <div class="label">AI</div>
     <div class="item"><div class="txt">Free Google Gemini<small id="aiTestOut">Tap Test to check it's working</small></div><button class="btn ghost sm" id="aiTest">Test</button></div>
     <div class="label">Version</div>
-    <div class="item"><div class="txt"><b>My Assistant v${APP_VERSION}</b><small>Updated ${esc(CHANGELOG[0][1])}</small></div></div>
+    <div class="item"><div class="txt"><b>My Assistant v${APP_VERSION}</b><small>Updated ${esc(CHANGELOG[0][1])} · Built by MyWorkApp.io</small></div></div>
     <details class="opts" open><summary>What's new</summary>${CHANGELOG.map(([v, d, notes]) => `
       <div class="opt"><div><b>v${esc(v)}</b> <span class="sync">${esc(d)}</span><small>${notes.map(esc).join('<br>')}</small></div></div>`).join('')}</details>`);
   $('shBody').querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
@@ -1321,7 +1449,7 @@ function openSettings(){
     if(b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap to confirm'; b.classList.add('yel'); setTimeout(() => { if(b.isConnected){ b.dataset.armed = ''; b.textContent = 'Restore'; b.classList.remove('yel'); } }, 3000); return; }
     const k = backups.get().find(x => x.id === b.dataset.restore); if(!k) return;
     backup('restoring a backup');
-    D.saved = k.data.saved; D.grocery = k.data.grocery; D.todos = k.data.todos; D.dawats = k.data.dawats || D.dawats; touch(); toast('Backup restored'); openSettings();
+    D.saved = k.data.saved; D.grocery = k.data.grocery; D.todos = k.data.todos; D.dawats = k.data.dawats || D.dawats; D.wish = k.data.wish || D.wish; touch(); toast('Backup restored'); openSettings();
   });
 }
 $('setBtn').onclick = openSettings;
@@ -1374,7 +1502,8 @@ Pick ONE action:
 - "add_dawat": a dawat / dinner invitation / party they are hosting or invited to. Fill "dawat".
 - "order_for": order food or a gift for someone through a delivery app (Uber Eats, Swiggy, DoorDash), e.g. "order pizza for Sara on Uber Eats at 7". Fill "order".
 - "add_todo": a task or reminder.
-- "save_item": save an item to buy later / wishlist.
+- "add_wish": track the price of a specific product until bought ("wish list", "track", "watch the price", "let me know when cheaper", "alert me at $X"). Put the exact product in query.
+- "save_item": save an item to buy later.
 - "order_list": asking what they need to order or buy.
 - "compare": compare prices for an item across stores ("cheapest", "compare", "best price"). Put the item in query.
 - "answer": anything else — reply briefly.
@@ -1391,6 +1520,7 @@ Return ONLY JSON: {"action":"","query":"item words for store_find/shop_online/sa
         return orderSaved(addOrder(o)); }
       case 'add_todo': (r.todos && r.todos.length ? r.todos : [{ text: t, cat: 'Other', due: '' }]).forEach(x => D.todos.push({ id: rid(), text: String(x.text || t), cat: CATS.includes(x.cat) ? x.cat : 'Other', due: x.due || '', done: false, ts: Date.now() }));
         touch(); toast('Added to your to-do list'); $('q').value = ''; return;
+      case 'add_wish': { $('q').value = ''; go('saved'); document.querySelector('[data-sv=wish]').click(); $('wishIn').value = q; $('wishForm').requestSubmit(); return; }
       case 'save_item': { const tmp = { id: rid(), name: q, query: q, ts: Date.now() }; D.saved.unshift(tmp); touch(); toast('Saved for later'); $('q').value = '';
         identify(q).then(x => { Object.assign(tmp, x); touch(); }).catch(() => {}); return; }
       case 'order_list': return orderList();

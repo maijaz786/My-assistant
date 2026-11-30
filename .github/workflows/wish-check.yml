@@ -1,0 +1,12 @@
+name: Daily wish list price check
+on:
+  schedule:
+    - cron: "17 13 * * *"   # 7:17 AM Houston (CST)
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check prices
+        run: |
+          curl -fsS -X POST -H "content-type: application/json" -H "x-qf-pass: ${{ secrets.APP_PASSCODE }}" -d '{}' https://my-assistant-ap4.pages.dev/api/wish-check | head -c 300
