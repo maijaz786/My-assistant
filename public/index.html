@@ -168,6 +168,10 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.radar .ring,.radar .sweep,.radar img,.tile.done{animation:none}}
 .fixit{display:grid;gap:4px;margin:2px 0 8px}.fixit span{font-size:13px;color:var(--mute);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}
+.seg button{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;min-height:58px}
+.seg button b{font:800 15px Archivo,sans-serif}.seg button small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.seg button.on small{color:inherit;opacity:.8}
 .store.ue{background:#06c167;color:#fff;border-color:#06c167}
 .store.sw{background:#fc8019;color:#fff;border-color:#fc8019}
 .store.dd{background:#eb1700;color:#fff;border-color:#eb1700}
@@ -715,10 +719,10 @@ async function compare(query, target, base){
     document.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => refix(base.others[+b.dataset.fix]));
     const f = $('fixForm'); if(f) f.onsubmit = e => { e.preventDefault(); refix($('fixIn').value); };
   };
-  const variantsHtml = () => variants.length > 1 ? `<div class="label" style="margin-top:4px">Search for</div><div class="chips cmpchips">${variants.map((v, i) => `<button type="button" class="chip ${v === query ? 'on' : ''}" data-qv="${i}">${i === 0 && v === base.generic ? (base.thumb ? 'Any brand: ' : 'Search: ') : (base.thumb ? 'Only: ' : 'Just: ')}${esc(v)}</button>`).join('')}</div>` : '';
+  const variantsHtml = () => variants.length > 1 ? `<div class="seg">${variants.map((v, i) => { const exact = !(i === 0 && v === base.generic); return `<button type="button" class="${v === query ? 'on' : ''}" data-qv="${i}"><b>${exact ? '🎯 Exact' : '🔍 Similar'}</b><small>${exact ? esc(base.name && base.thumb ? base.name : v) : 'any brand · best price'}</small></button>`; }).join('')}</div>` : '';
   const wireVariants = () => { document.querySelectorAll('[data-qv]').forEach(b => b.onclick = () => { const v = variants[+b.dataset.qv]; if(v !== query) compare(v, target, base); }); wireFix(); };
   const LINES = [`Your assistant is looking for ${short}…`, 'Hunting for the best price…', ...LOAD.slice(0, 6).map((st, i) => [`Checking ${st.name} shelves…`, `Peeking at ${st.name}…`, `Asking ${st.name} nicely…`, `Sizing up ${st.name}…`, `Haggling with ${st.name}…`, `Scanning ${st.name}…`][i % 6]), 'Lining up the deals…'];
-  sheet('Compare prices', `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}${fixHtml()}${variantsHtml()}
+  sheet('Compare prices', `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}${variantsHtml()}${fixHtml()}
     <div class="radar-wrap">
       <div class="radar" aria-hidden="true">
         <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span><span class="sweep"></span>
@@ -764,7 +768,7 @@ async function compare(query, target, base){
   const STOP = new Set(['the','and','with','for','pack','count','size','oz','fl','ml','inch','in','of','set','new','ct','pk','lb','lbs','each']);
   const toks = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !/^\d/.test(w)).map(w => w.replace(/(es|s)$/, ''));
   const want = toks(query), need = Math.max(1, Math.ceil(want.length * 0.5));
-  const key = toks(base && base.short);            // the item type ("water") must be in the title
+  const key = base && query === base.generic ? toks(base.short) : [];   // similar mode: the item type ("water") must be in the title
   const relevant = (res.offers || []).filter(o => { const tt = toks(o.title).join(' '); return key.every(w => tt.includes(w)) && want.filter(w => tt.includes(w)).length >= need; });
   const offers = relevant.length ? relevant : (res.offers || []);
   offers.forEach(o => {
@@ -791,9 +795,9 @@ async function compare(query, target, base){
       ? `<button class="btn yel sm" data-pick="${i}">Choose</button>`
       : `<button class="btn yel sm" data-grc="${i}">+ Grocery</button><button class="btn ghost sm" data-sav="${i}">Save</button>`;
     $('shBody').innerHTML = `${base && base.thumb ? `<div class="cmphead"><img src="${esc(base.thumb)}" alt=""><div><b>${esc(base.name || query)}</b><small>Searching: ${esc(query)}</small></div></div>` : `<div class="answer" style="margin-top:0"><b>${esc(query)}</b></div>`}
+      ${variantsHtml()}
       ${fixHtml()}
       ${best ? `<div class="answer bestline">Best deal: <b>${esc(best.name)} ${money(best.price)}</b>${best.title ? `<small>${esc(best.title)}</small>` : ''}</div>` : ''}
-      ${variantsHtml()}
       ${chipsHtml()}
       ${err ? `<p class="sync">${esc(err)}</p>` : ''}
       ${fallback ? `<p class="sync" style="font-weight:600">None of your picked stores had it, so here are the cheapest from other stores.</p>` : ''}
@@ -1227,8 +1231,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); renderToday(); renderSaved(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.11.1';
 const CHANGELOG = [
+  ['2.11.1', 'Nov 29, 2026', ['Big “Similar” and “Exact” buttons at the top of price results']],
   ['2.11.0', 'Nov 29, 2026', ['Better photo reading: works out what an item does, no guessing famous brands', '“Not this?” chips and a type-it box right on the price screen', 'Default search is brand- and colour-free']],
   ['2.10.0', 'Nov 29, 2026', ['Short names like “Water” become real shopping searches (“bottled water 24 pack”)', 'Automatic deeper search when your stores don\'t show up', 'Shows the cheapest other stores instead of an empty screen']],
   ['2.9.0', 'Nov 29, 2026', ['Shelf finder shows the highlight right away, then double-checks it in the background', 'Stricter matching: look-alikes (cups, other brands) are rejected', 'Faster AI fallbacks and smaller photo uploads']],
