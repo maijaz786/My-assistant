@@ -23,6 +23,11 @@ export async function onRequestPost({ request, env }) {
       if (kind === "general" && !hits.some((o) => /amazon/i.test(o.store))) direct.push(amazonSearch(env, w.query));
       if (!hits.some((o) => /walmart/i.test(o.store))) direct.push(walmartSearch(env, w.query));
       for (const r of await Promise.allSettled(direct)) if (r.status === "fulfilled") hits = [...hits, ...pickExact(r.value, w.query)];
+      // no main store had it: use the usual retail price (asked once from Gemini) to drop fake bargains
+      if (hits.length && !hits.some((o) => primaryOf(o.store, kind))) {
+        if (!w.ref) w.ref = await usualPrice(env, w.query);
+        if (w.ref) hits = hits.filter((o) => o.price >= w.ref * 0.6);
+      }
       hits = rankExact(hits, kind);
       w.lastCheck = now; w.lastError = ""; checked++;
       if (hits.length) {
@@ -52,4 +57,17 @@ export async function onRequestPost({ request, env }) {
     } catch {}
   }
   return Response.json({ wish: data.wish, checked, alerts: alerts.map((w) => w.id) });
+}
+
+async function usualPrice(env, q) {
+  if (!env.GEMINI_API_KEY) return 0;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${env.GEMINI_API_KEY}`, {
+      method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ contents: [{ parts: [{ text: `What does a brand-new "${q}" normally cost at major US retailers right now, in US dollars? Return ONLY JSON: {"price": number}` }] }], generationConfig: { responseMimeType: "application/json" } }),
+    });
+    const j = await r.json();
+    const t = j?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    return Number(JSON.parse(t.replace(/```json|```/g, "")).price) || 0;
+  } catch { return 0; }
 }
