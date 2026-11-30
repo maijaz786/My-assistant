@@ -773,13 +773,26 @@ async function compare(query, target, base){
     if(!t.classList.contains('done')){ t.classList.add('lit'); t.querySelector('.tstat').textContent = 'checking…'; }
     ti++;
   }, 650);
+  const isExact = !(base && query === base.generic);
+  // exact mode: brand + every model number + most words must be in the title; no cases, used, knock-offs
+  const EX_BAD = /\b(case|cover|skin|sleeve|replacement|compatible|for airpods|for iphone|tips only|refurbished|renewed|used|pre-owned|parts|dummy|strap|band only)\b/i;
+  const exWords = t => String(t || '').toLowerCase().replace(/[^a-z0-9+ ]/g, ' ').split(/\s+/).filter(w => w && !['the','and','with','for','new','brand','genuine','original'].includes(w));
+  const exQ = exWords(query), exNums = exQ.filter(w => /\d/.test(w)), exTxt = exQ.filter(w => !/\d/.test(w)).map(w => w.replace(/s$/, ''));
+  const isExactHit = o => {
+    if(o.price == null || EX_BAD.test(o.title || '')) return false;
+    const tw = exWords(o.title), tj = ' ' + tw.join(' ') + ' ';
+    if(!exNums.every(n => tw.includes(n) || ['st','nd','rd','th'].some(x => tw.includes(n + x)) || tw.includes('gen' + n))) return false;
+    if(exTxt.length && !exTxt.slice(0, 2).some(w => tj.includes(' ' + w))) return false;   // brand or product name must be there
+    return exTxt.filter(w => tj.includes(' ' + w)).length >= Math.max(1, Math.ceil(exTxt.length * 0.6));
+  };
   let res = { offers: [] };
   try{
     const r = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query }) });
     if(r.status === 429) res.error = 'rate'; else res = await r.json();
   }catch(e){ res.error = 'network'; }
   const mineCount = (res.offers || []).filter(o => { const ms = findMyStore(o.store); return ms && D.cmpSel.includes(ms.id); }).length;
-  if(!res.error && res.source === 'google' && !res.full && mineCount === 0){
+  const exCount = isExact ? (res.offers || []).filter(isExactHit).length : 1;
+  if(!res.error && res.source === 'google' && !res.full && (mineCount === 0 || exCount === 0)){
     if($('huntLine')) $('huntLine').textContent = 'Checking more stores…';
     try{
       const r2 = await apiFetch('/api/prices', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ query, full: true }) });
@@ -795,8 +808,10 @@ async function compare(query, target, base){
   const toks = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !/^\d/.test(w)).map(w => w.replace(/(es|s)$/, ''));
   const want = toks(query), need = Math.max(1, Math.ceil(want.length * 0.5));
   const key = base && query === base.generic ? toks(base.short) : [];   // similar mode: the item type ("water") must be in the title
-  const relevant = (res.offers || []).filter(o => { const tt = toks(o.title).join(' '); return key.every(w => tt.includes(w)) && want.filter(w => tt.includes(w)).length >= need; });
-  const offers = relevant.length ? relevant : (res.offers || []);
+  const relevant = isExact ? (res.offers || []).filter(isExactHit) : (res.offers || []).filter(o => { const tt = toks(o.title).join(' '); return key.every(w => tt.includes(w)) && want.filter(w => tt.includes(w)).length >= need; });
+  // exact mode never falls back to unrelated listings
+  const offers = relevant.length || isExact ? relevant : (res.offers || []);
+  const noExact = isExact && !relevant.length && (res.offers || []).length;
   offers.forEach(o => {
     const ms = findMyStore(o.store), k = ms ? 'my:' + ms.id : (storeKey(o.store) || normName(o.store));
     const name = ms ? ms.name : (storeKey(o.store) && LINKS[storeKey(o.store)] ? LINKS[storeKey(o.store)]('')[0] : String(o.store));
@@ -836,7 +851,8 @@ async function compare(query, target, base){
       ${chipsHtml()}
       ${err ? `<p class="sync">${esc(err)}</p>` : ''}
       ${fallback ? `<p class="sync" style="font-weight:600">None of your picked stores had it, so here are the cheapest from other stores.</p>` : ''}
-      ${!rows.length && !err ? `<div class="empty-note">No prices at the stores you picked. ${all.length ? `Tap “Other stores” to see ${all.length} other result${all.length > 1 ? 's' : ''}.` : 'Try a shorter name.'}</div>` : ''}
+      ${noExact ? `<div class="empty-note">🎯 No exact <b>${esc(query)}</b> listings came back from Google Shopping, so I hid the look-alikes. Try the store links below, or tap 🔍 Similar.</div>` : ''}
+      ${!rows.length && !err && !noExact ? `<div class="empty-note">No prices at the stores you picked. ${all.length ? `Tap “Other stores” to see ${all.length} other result${all.length > 1 ? 's' : ''}.` : 'Try a shorter name.'}</div>` : ''}
       ${rows.map((r, i) => `<div class="offer pop ${r === best ? 'best' : ''}" style="animation-delay:${Math.min(i, 12) * 90}ms">
         <div class="orow"><b>${esc(r.name)}${r === best ? ' <span class="due soon">Cheapest</span>' : ''}${r.mine ? '' : ' <span class="due">Other</span>'}</b><span class="oprice">${money(r.price)}</span></div>
         <small>${esc([r.title, r.note].filter(Boolean).join(' · '))}</small>
@@ -1369,8 +1385,9 @@ $('tryChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('q').
 function render(){ ensureStores(); D.wish = D.wish || []; renderToday(); renderSaved(); renderWish(); renderGrocery(); renderTodos(); renderDawats(); }
 
 // ---------- version, history and backups ----------
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.13.1';
 const CHANGELOG = [
+  ['2.13.1', 'Nov 29, 2026', ['🎯 Exact now only shows that brand and model, no look-alikes', 'Shelf finder: highlight box always visible around the item']],
   ['2.13.0', 'Nov 29, 2026', ['⭐ Wish list: track exact models (by name or pasted link) at the cheapest store', 'Daily price checks with history, lowest price and 📉 drop alerts', '🔔 Price alerts: set a target price, get a Buy link when it hits', 'Built by MyWorkApp.io', '“Got it ✓” stops tracking']],
   ['2.12.1', 'Nov 29, 2026', ['Grocery list renamed to Shopping list']],
   ['2.12.0', 'Nov 29, 2026', ['“Newer versions spotted”: shows newest/all-new models found in the search, with Compare']],
@@ -1579,7 +1596,15 @@ async function gridShot(bmp, sx, sy, sw, sh){
 const BOXRULE = `The photo has a magenta grid with labels every 10%: numbers along the top and bottom are x (0 = left edge, 100 = right edge), numbers down the left side are y (0 = top edge, 100 = bottom edge). Use the grid lines to read positions precisely. Give each box as [left, top, right, bottom] in these 0–100 units, with one decimal, tight around the item itself. Check: the item's centre must sit inside your box when you compare with the nearest grid labels.`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function pctBox(b){ let [x1, y1, x2, y2] = (b || []).map(Number); if([x1, y1, x2, y2].some(v => !isFinite(v))) return null;
-  if(x2 < x1) [x1, x2] = [x2, x1]; if(y2 < y1) [y1, y2] = [y2, y1]; return [clamp(x1, 0, 100), clamp(y1, 0, 100), clamp(x2, 0, 100), clamp(y2, 0, 100)]; }
+  let v = [x1, y1, x2, y2]; const mx = Math.max(...v);
+  if(mx <= 1.5) v = v.map(n => n * 100); else if(mx > 100.5) v = v.map(n => n / 10);   // model used 0–1 or 0–1000 units
+  [x1, y1, x2, y2] = v;
+  if(x2 < x1) [x1, x2] = [x2, x1]; if(y2 < y1) [y1, y2] = [y2, y1];
+  // never draw a box too small to see: grow it around its centre to at least 7%
+  const MIN = 7, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+  if(x2 - x1 < MIN){ x1 = cx - MIN / 2; x2 = cx + MIN / 2; } if(y2 - y1 < MIN){ y1 = cy - MIN / 2; y2 = cy + MIN / 2; }
+  if(x2 - x1 > 98 && y2 - y1 > 98) return null;   // "the whole photo" is not a location
+  return [clamp(x1, 0, 100), clamp(y1, 0, 100), clamp(x2, 0, 100), clamp(y2, 0, 100)]; }
 async function find(j){
   C.busy = true; $('frame').classList.add('scanning'); setMsg('Scanning the shelf…');
   const what = C.ref ? (C.q ? `the product in the FIRST image (the user also says: "${C.q}")` : 'the product shown in the FIRST image') : `"${C.q}"`;
@@ -1620,7 +1645,7 @@ Return ONLY JSON: {"found":true|false,"label":"what it actually is","box":[left,
           setMsg(`<b>Not quite.</b> That looked like ${esc(r2.label || 'something else')}, not ${esc(C.q || 'your item')}. Move closer or try another spot, then scan again.`, true);
         } else {
           const b = r2 && r2.found ? pctBox(r2.box) : null;
-          if(b){ m[0].box = [L + b[0] * cw / 100, T + b[1] * ch / 100, L + b[2] * cw / 100, T + b[3] * ch / 100]; if(r2.label) m[0].label = r2.label; }
+          if(b && (b[2] - b[0]) < 95){ m[0].box = [L + b[0] * cw / 100, T + b[1] * ch / 100, L + b[2] * cw / 100, T + b[3] * ch / 100]; if(r2.label) m[0].label = r2.label; }
           clearBoxes(); draw({ ...r, matches: m });
         }
       }catch(e){ draw({ ...r, matches: m }); }
